@@ -80,7 +80,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
   <div class="tools"><button id="undo">1画もどす</button><button id="redo">やり直す</button><button id="clear">全部消す</button></div>
   <p id="msg" role="status">漢字データを読み込み中…</p>
   <div id="odai" hidden><p>お題 <b id="ok"></b><span id="oy"></span><span id="oc"></span></p><div class="tools"><button id="orec">記録して次へ</button><button id="oskip">飛ばす</button><button id="oend">終わる</button></div></div>
-  <div id="make" hidden><p>筆順を作る <b id="mt"></b><span id="mc"></span></p><p class="ml">うすい字を、正しい筆順でなぞってください。<a id="mj" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p><div class="tools"><button id="msave">保存して次へ</button><button id="mskip">飛ばす</button><button id="mend">終わる</button></div></div>
+  <div id="make" hidden><p>筆順を作る <b id="mt"></b><span id="mc"></span></p><p class="ml">うすい字を、正しい筆順でなぞってください。<a id="mj" target="_blank" rel="noopener" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p><div class="tools"><button id="msave">保存して次へ</button><button id="mskip">飛ばす</button><button id="mend">終わる</button></div></div>
 </div></div>
 <div class="find">
   <div class="search"><input id="q" type="search" placeholder="読み・部品で探す（例：ねこ、田）" aria-label="読みか部品で探す" autocomplete="off"><select id="sc" aria-label="画数"><option value="">画数</option></select></div>
@@ -92,7 +92,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
       <div class="fig"><svg id="order" viewBox="0 0 109 109" role="img" aria-label="筆順"></svg>
         <p id="nostep" class="hint" hidden>この字は筆順データがありません。</p><div class="step" id="step"><button id="prev" aria-label="前の画">前</button><button id="play">再生</button><button id="next" aria-label="次の画">次</button><span id="sn"></span></div></div>
       <div><div class="head"><b id="k"></b><span id="info"></span></div><div id="split"></div><dl id="dl"></dl>
-        <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button><button id="mk" hidden></button><button id="mkdel" hidden>作った筆順を消す</button></div><p class="jt"><a id="jt" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
+        <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button><button id="mk" hidden></button><button id="mkdel" hidden>作った筆順を消す</button></div><p class="jt"><a id="jt" target="_blank" rel="noopener" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
     </div>
     <div class="words" id="words"></div>
   </article>
