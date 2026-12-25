@@ -31,6 +31,7 @@ python3 -m http.server 8000
 | `data/variants.json` | 旧字・新字・異体字・似た別字の対応 |
 | `data/extra.json` | 筆順データがない字の読みと画数 |
 | `data/weak.json` | 読み取りを間違えやすい字（お題用） |
+| `data/imi.json` | 漢字の意味（日本語） |
 | `data/hitsujun.json` | 手で作った筆順データ |
 | `data/nostroke.json` | 筆順データがない字の一覧 |
 | `data/kuse.json` | 追加の手書きデータ |
@@ -41,5 +42,6 @@ python3 -m http.server 8000
 
 - 筆順・部品：[KanjiVG](https://kanjivg.tagaini.net)（© Ulrich Apel、[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。座標を簡略化しています。
 - 読み・意味・語例：[EDRDG](https://www.edrdg.org/edrdg/licence.html) の KANJIDIC・JMdict（CC BY-SA 4.0）。[kanji-data](https://www.npmjs.com/package/kanji-data)（MIT）経由で取得しています。
+- 漢字の意味（`data/imi.json`）：[ウィクショナリー日本語版](https://ja.wiktionary.org/)（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)）の2026年12月1日版から抜粋・整形し、約230字は独自に書きました。このファイルも CC BY-SA 4.0 です。
 - 旧字・異体字：常用漢字表、KANJIDIC、[Unicode Unihan Database](https://www.unicode.org/license.txt)（© Unicode, Inc.）。似た別字は字の形を比べて作成しています。
 - 補助書体（`fonts/`）：[LXGW WenKai](https://github.com/lxgw/LxgwWenKai) から必要な字を抜き出し、27字を KanjiVG の線から追加したもの。SIL Open Font License 1.1（`fonts/OFL.txt`）。

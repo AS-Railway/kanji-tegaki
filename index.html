@@ -51,6 +51,8 @@ h2{font-size:17px;margin:0 0 8px}
 #order .ghost{stroke:#e8dedb}#order .now{stroke:#d5351d}
 .step{display:flex;gap:6px;align-items:center;margin-top:8px}
 .step[hidden]{display:none}.step button{flex:1;padding:4px}.step span{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+#back{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;grid-column:1/-1;margin-bottom:12px}#back[hidden]{display:none}#bt{font:400 20px/1.4 var(--klee);color:var(--sub)}#bt b{color:var(--acc)}
+.imi{margin:0;padding-left:1.4em}.imi li+li{margin-top:2px}#split:not(:empty){margin:0 0 16px}.sp{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.sp .part{margin:0;font-size:32px;min-width:56px;min-height:56px;flex:none}.sp p{margin:0;color:var(--sub);font-size:14px}.spn{margin:0}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:10px}
 .head b{font:600 52px/1 var(--klee)}
 dl{margin:0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px 10px}
@@ -85,10 +87,11 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
   <h2 id="ct">候補</h2>
   <div id="res"><div id="cands"></div><p id="none" hidden></p><button id="more" hidden>候補をもっと見る</button></div>
   <article id="detail" hidden>
+    <div id="back" hidden><button id="bb"></button><span id="bt" aria-label="たどった字"></span></div>
     <div class="top">
       <div class="fig"><svg id="order" viewBox="0 0 109 109" role="img" aria-label="筆順"></svg>
         <p id="nostep" class="hint" hidden>この字は筆順データがありません。</p><div class="step" id="step"><button id="prev" aria-label="前の画">前</button><button id="play">再生</button><button id="next" aria-label="次の画">次</button><span id="sn"></span></div></div>
-      <div><div class="head"><b id="k"></b><span id="info"></span></div><dl id="dl"></dl>
+      <div><div class="head"><b id="k"></b><span id="info"></span></div><div id="split"></div><dl id="dl"></dl>
         <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button><button id="mk" hidden></button><button id="mkdel" hidden>作った筆順を消す</button></div><p class="jt"><a id="jt" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
     </div>
     <div class="words" id="words"></div>
@@ -99,7 +102,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
     <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。「苦手な字」では、読み取りを間違えやすい字だけが順に出ます。</p>
     <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">苦手な字を書いて貯める</button><button class="main" id="mstart">筆順を作る</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
     <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="hl"></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
-  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。旧字・異体字：常用漢字表、KANJIDIC、<a href="https://www.unicode.org/license.txt">Unicode</a> Unihan。書体：Klee One、<a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a> と KanjiVG から作った補助書体（SIL OFL 1.1）。</footer>
+  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。漢字の意味：<a href="https://ja.wiktionary.org/">ウィクショナリー日本語版</a>（CC BY-SA 4.0、抜粋・整形し一部を書き足し）。旧字・異体字：常用漢字表、KANJIDIC、<a href="https://www.unicode.org/license.txt">Unicode</a> Unihan。書体：Klee One、<a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a> と KanjiVG から作った補助書体（SIL OFL 1.1）。</footer>
 </div>
 </main>
 <script src="recognizer.js"></script>
@@ -109,7 +112,7 @@ const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',TOTAL=1446
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,byLink=false,making='',order=null,hitsu=new Map(),sstore=null,scloud=null,soff=null,isExtra=false,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
+let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,byLink=false,trail=[],passive=true,making='',order=null,hitsu=new Map(),sstore=null,scloud=null,soff=null,isExtra=false,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
 try{viewed=JSON.parse(localStorage.getItem('tegaki-hist'))||[]}catch{}
 
 const worker=new Worker('worker.js');
@@ -204,10 +207,20 @@ const json=(f,c={})=>c[f]??=fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw 0;re
 json.c={};
 const KIN={o:'旧字',n:'新字',v:'異体字',s:'似た別字'};
 // linked：別の字の詳細や履歴から開いたとき。手書きの記録には使わない
-async function open(k,user,linked=false){
-  sel=k;byLink=linked;cands();let d,kin={},none=false;
+// 開いた順に覚えておき、「戻る」で一つずつたどる。書き直して候補が変わったら最初から
+function crumbs(){
+  $('back').hidden=!trail.length;if(!trail.length)return;
+  $('bb').textContent=`← 「${trail.at(-1)}」に戻る`;
+  $('bt').replaceChildren(...[...trail.slice(-4),sel].flatMap((x,i)=>[i?' › ':trail.length>4?'… › ':'',el(x==sel&&i==Math.min(trail.length,4)?'b':'span',{textContent:x})]));
+}
+// 旧字ごとに意味が分かれる字
+const SPLIT={弁:[['辨','わける・見分ける',['弁別','弁償','弁当']],['辯','話す・のべる',['弁護士','答弁','関西弁']],['瓣','花びら・流れを調節する部品',['花弁','安全弁','弁膜']]]};
+async function open(k,user,linked=false,back=false){
+  if(!back&&sel&&sel!=k){if(user&&(linked||!passive))trail=[...trail,sel].slice(-30);else if(!linked)trail=[]}
+  if(!linked||user)passive=!user;
+  sel=k;crumbs();byLink=linked;cands();let d,kin={},none=false,imi;
   try{
-    [d,kin]=await Promise.all([load(k).then(x=>x[k]),json('variants',json.c).then(v=>v[k]||{},()=>({}))]);
+    [d,kin,imi]=await Promise.all([load(k).then(x=>x[k]),json('variants',json.c).then(v=>v[k]||{},()=>({})),json('imi',json.c).then(v=>v[k]||[],()=>[])]);
     if(!d){const x=(await json('extra',json.c))[k];if(x){
       // 自分で作った筆順、公開版に組み込んだ筆順の順に探す
       const raw=hitsu.get(k)?.raw||(await json('hitsujun',json.c).catch(()=>({})))[k];none=!raw;isExtra=true;
@@ -220,7 +233,10 @@ async function open(k,user,linked=false){
   $('jt').href=`https://kanji.jitenon.jp/kousei/${encodeURIComponent(k)}/`;
   const row=(t,v,c='')=>v.length?[el('dt',{textContent:t}),el('dd',{className:c},...v)]:[];
   const kn=kun.flatMap((r,i)=>{const [a,b]=r.split('.');return[i?'、':'',a,b?el('span',{className:'ok',textContent:b}):'']});
-  $('dl').replaceChildren(...row('音読み',on.length?[on.join('、')]:[],'r'),...row('訓読み',kn,'r'),...Object.keys(KIN).flatMap(t=>row(KIN[t],[...kin[t]||''].map(x=>{const b=el('button',{className:'part',textContent:x,onclick:()=>open(x,true,true)});b.setAttribute('aria-label',`${KIN[t]}「${x}」を開く`);return b}))),...row('部品',parts.filter(x=>[...x].length==1).map(x=>el('button',{className:'part',textContent:x,title:`「${x}」を含む漢字を探す`,onclick:()=>{$('q').value=x;$('sc').value='';search();$('ct').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})}}))),...row('英語の意味',en.length?[en.join(', ')]:[]));
+  const go=(x,t)=>{const b=el('button',{className:'part',textContent:x,onclick:()=>open(x,true,true)});b.setAttribute('aria-label',`${t}「${x}」を開く`);return b};
+  const sp=SPLIT[k],from=Object.entries(SPLIT).find(([,v])=>v.some(x=>x[0]==k));
+  $('split').replaceChildren(...sp?[el('h2',{textContent:`「${k}」は${sp.length}つの字が1つになった字です`}),...sp.map(([o,m,w])=>el('div',{className:'sp'},go(o,'旧字'),el('div',{},el('b',{textContent:m}),el('p',{textContent:w.join('、')}))))]:from?[el('p',{className:'spn',textContent:`今は「${from[0]}」と書きます。「${from[0]}」の意味のうち「${from[1].find(x=>x[0]==k)[1]}」がこの字です。`})]:[]);
+  $('dl').replaceChildren(...row(sp?'もとの意味':'意味',imi.length?[imi.length>1?el('ol',{className:'imi'},...imi.map(x=>el('li',{textContent:x}))):imi[0]]:[]),...row('音読み',on.length?[on.join('、')]:[],'r'),...row('訓読み',kn,'r'),...Object.keys(KIN).flatMap(t=>row(KIN[t],sp&&t=='o'?[]:[...kin[t]||''].map(x=>go(x,KIN[t])))),...row('部品',parts.filter(x=>[...x].length==1).map(x=>el('button',{className:'part',textContent:x,title:`「${x}」を含む漢字を探す`,onclick:()=>{$('q').value=x;$('sc').value='';search();$('ct').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})}}))),...row('英語の意味',en.length&&!imi.length?[en.join(', ')]:[]));
   $('words').replaceChildren(...words.length?[el('h2',{textContent:'使われる言葉'}),...words.map(([w,r])=>el('ruby',{},w,el('rt',{textContent:r})))]:[]);
   $('detail').hidden=false;paths=p;$('step').hidden=none;$('nostep').hidden=!none;
   if(user){
@@ -348,6 +364,7 @@ async function nextMake(k){
 function endMake(){if(!making)return;making='';document.body.classList.remove('making');if(strokes.length)ask();else show([],'候補');$('make').hidden=true;$('guide').textContent='';save()}
 const toPad=()=>$('pad').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
 $('mstart').onclick=()=>{wipe();nextMake();toPad()};
+$('bb').onclick=()=>{const k=trail.pop();if(k){open(k,true,true,true)}};
 $('mk').onclick=()=>{wipe();nextMake(sel);toPad()};
 $('mskip').onclick=()=>{skipped.add(making);wipe();nextMake()};
 $('mend').onclick=()=>{endMake();note()};
