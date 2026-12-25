@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>手書き漢字さがし</title>
+<meta name="claude:search" content="手書きで漢字を探す辞書アプリ。朱色の面にある白いマスに指やマウスで漢字を書くと、候補がすぐ並ぶ。選ぶと筆順アニメーション、音読み・訓読み、部品、熟語が見られ、読み・部品・画数でも探せる。Handwriting kanji lookup, kanji dictionary, stroke order viewer.">
+<meta name="description" content="手書きで漢字を探せる辞書アプリ。筆順・読み・部品・熟語も見られます。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1312);--ink:light-dark(#1c1412,#f6eeec);--sub:light-dark(#67524d,#c9b2ac);--shu:light-dark(#d5351d,#7d1c0e);--acc:light-dark(#bd2912,#ff8a73);--line:light-dark(#e6d9d6,#443330);--soft:light-dark(#faeeeb,#2b1e1b);--pad:light-dark(#fff,#f7f1ef);--klee:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;cursor:pointer;background:var(--soft);padding:6px 14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(300px,43%) minmax(0,1fr);min-height:100vh}
+.write{background:var(--shu);color:#fff;padding:24px clamp(16px,3vw,40px)}
+.stick{position:sticky;top:20px;max-width:480px;margin:auto}
+h1{font:600 clamp(28px,3.6vw,40px)/1.1 var(--klee);margin:0 0 14px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.write,button,h2,.drawing,.drawing *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#pad{display:block;width:100%;aspect-ratio:1;background:var(--pad);border-radius:6px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.guide{stroke:#e9a79c;stroke-width:.5;stroke-dasharray:2 2;fill:none}
+#ink polyline{fill:none;stroke:#1c1412;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tools button{flex:1 1 auto;white-space:nowrap;padding-inline:8px;background:#fff;color:#8f1d0c;font-weight:700}
+.write :focus-visible{outline-color:#fff}
+#msg{margin:10px 0 0;font-size:15px;min-height:1.6em}
+.find{padding:24px clamp(16px,3vw,48px) 40px;max-width:900px;width:100%}
+.search{display:flex;gap:8px;margin-bottom:18px}
+.search input{flex:1}
+input,select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;font-size:16px}
+h2{font-size:17px;margin:0 0 8px}
+#cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;min-height:64px}
+#cands button{font:400 34px/1 var(--klee);aspect-ratio:1;padding:0}
+#cands button:first-child{outline:2px solid var(--acc);outline-offset:-2px}
+#cands button[aria-pressed=true]{background:var(--shu);color:#fff}
+#none{color:var(--sub);margin:0}
+#more{margin-top:8px}
+#detail{margin-top:24px;padding-top:24px;border-top:1.5px solid var(--line);scroll-margin-top:0}
+.top{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:24px}
+#order{display:block;width:100%;background:var(--pad);border:1.5px solid var(--line);border-radius:6px}
+#order path{fill:none;stroke:#1c1412;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#order .ghost{stroke:#e8dedb}#order .now{stroke:#d5351d}
+.step{display:flex;gap:6px;align-items:center;margin-top:8px}
+.step button{flex:1;padding:4px}.step span{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:10px}
+.head b{font:600 52px/1 var(--klee)}
+dl{margin:0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px 10px}
+dt{color:var(--sub);font-size:14px;padding-top:2px}dd{margin:0;overflow-wrap:anywhere}
+dd.r{font-size:19px;line-height:1.45}
+.ok{color:var(--acc);font-weight:700}
+ruby{font:400 26px/1.3 var(--klee);margin:0 20px 10px 0;display:inline-flex;flex-direction:column-reverse;align-items:center}rt{display:block;font:13px "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
+#odai{border-top:1.5px solid #ffffff66;margin-top:10px;padding-top:6px}#odai p{margin:0}#odai b{font:600 56px/1.1 var(--klee);margin:0 12px;vertical-align:middle}
+.hint{color:var(--sub);font-size:14px;margin:0 0 6px;max-width:40em}#ks{margin:0 0 8px;font-size:15px}#ks:empty{display:none}#kbox{margin-top:12px}#kbox textarea{display:block;width:100%;margin:6px 0;font:16px/1.4 monospace;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px}
+#kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}#kl div{border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font:400 18px/1.3 var(--klee)}#kl svg{display:block;width:100%;background:var(--pad);border-radius:4px;margin-bottom:4px}#kl polyline{fill:none;stroke:#1c1412;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#kl button{width:100%;font:14px "Zen Kaku Gothic New",sans-serif;padding:4px;margin-top:4px}
+.words{margin-top:18px}.jt{margin:12px 0 0}.jt a{display:inline-block;padding:10px 0}.part{min-width:44px;padding:4px;margin:0 6px 6px 0;font:400 22px/1 var(--klee)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts .main{background:var(--shu);color:#fff;font-weight:700}
+.memo{display:flex;gap:8px}.memo input{flex:1;font:400 24px var(--klee)}
+section.low{margin-top:28px}
+#hist{display:flex;flex-wrap:wrap;gap:6px}#hist button{font:400 24px/1 var(--klee);width:44px;padding:0}
+footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
+@media(max-width:640px){main{display:block}.write{padding:14px 16px}.stick{position:static}h1{font-size:28px;margin-bottom:10px}#pad{max-height:52vh;aspect-ratio:1;width:min(100%,52vh);margin:auto}.find{padding-top:16px;display:flex;flex-direction:column}#ct,#cands,#none,#more{order:-1}#more{align-self:start}.search{margin:20px 0 0}#cands{grid-template-columns:repeat(6,minmax(0,1fr))}#cands button{font-size:30px}.top{grid-template-columns:minmax(0,1fr);gap:16px}.fig{max-width:240px}}
+</style></head><body>
+<main>
+<div class="write"><div class="stick">
+  <h1>手書き漢字さがし</h1>
+  <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="漢字を書くマス"><path class="guide" d="M54.5 0V109M0 54.5H109"/><g id="ink"></g></svg>
+  <div class="tools"><button id="undo">1画もどす</button><button id="redo">やり直す</button><button id="clear">全部消す</button></div>
+  <p id="msg" role="status">漢字データを読み込み中…</p>
+  <div id="odai" hidden><p>お題 <b id="ok"></b><span id="oy"></span></p><div class="tools"><button id="orec">記録して次へ</button><button id="oskip">飛ばす</button><button id="oend">終わる</button></div></div>
+</div></div>
+<div class="find">
+  <div class="search"><input id="q" type="search" placeholder="読み・部品で探す（例：ねこ、田）" aria-label="読みか部品で探す" autocomplete="off"><select id="sc" aria-label="画数"><option value="">画数</option></select></div>
+  <h2 id="ct">候補</h2>
+  <div id="cands"></div><p id="none" hidden></p><button id="more" hidden>候補をもっと見る</button>
+  <article id="detail" hidden>
+    <div class="top">
+      <div class="fig"><svg id="order" viewBox="0 0 109 109" role="img" aria-label="筆順"></svg>
+        <div class="step"><button id="prev" aria-label="前の画">前</button><button id="play">再生</button><button id="next" aria-label="次の画">次</button><span id="sn"></span></div></div>
+      <div><div class="head"><b id="k"></b><span id="info"></span></div><dl id="dl"></dl>
+        <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button></div><p class="jt"><a id="jt" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
+    </div>
+    <div class="words" id="words"></div>
+  </article>
+  <section class="low"><h2><label for="memo">メモ（熟語を組み立ててコピー）</label></h2><div class="memo"><input id="memo" autocomplete="off"><button id="mcopy">コピー</button></div></section>
+  <section class="low" id="hs" hidden><h2>最近見た漢字</h2><div id="hist"></div></section>
+  <section class="low" id="kuse" hidden><h2>字の癖データ <span id="kn"></span></h2>
+    <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。</p>
+    <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">お題を書いて貯める</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
+    <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
+  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。</footer>
+</div>
+</main>
+<script src="recognizer.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',TOTAL=1446074;
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
+try{viewed=JSON.parse(localStorage.getItem('tegaki-hist'))||[]}catch{}
+
+const worker=new Worker('worker.js');
+worker.onmessage=({data:d})=>{
+  if(d.type=='progress')$('msg').textContent=`漢字データを読み込み中… ${Math.min(100,Math.round(d.got/TOTAL*100))}%`;
+  if(d.type=='error')$('msg').textContent='漢字データを読み込めませんでした。ページを開き直してください。';
+  if(d.type=='ready'){ready=true;note();ask()}
+  if(d.type=='result'&&d.id==req&&strokes.length){ranks=d.list.map(x=>x.k);show(ranks,'候補（近い順）');gate()}
+};
+worker.onerror=()=>$('msg').textContent='認識を始められませんでした。ページを開き直してください。';
+const note=()=>{if(ready)$('msg').textContent=sample?'見本の「猫」です。書きはじめると消えます。':strokes.length?`${strokes.length}画`:'マスに漢字を書いてください。筆順や画数が違っても探せます。'};
+const ask=()=>{if(ready&&strokes.length)worker.postMessage({id:++req,strokes})};
+const save=()=>window.claude?.hot?.snapshot(()=>({strokes,sample,sel,memo:$('memo').value,q:$('q').value,sc:$('sc').value,odai}));
+
+function ink(){
+  $('ink').replaceChildren(...strokes.map(s=>sv('polyline',{points:(s.length>1?s:[s[0],s[0]]).map(p=>p.join()).join(' ')})));
+  $('undo').disabled=$('clear').disabled=!strokes.length;$('redo').disabled=!undone.length;note();
+}
+function changed(){clearTimeout(quiet);recorded=null;ranks=[];$('q').value='';$('sc').value='';ink();if(strokes.length)ask();else{req++;show([],'候補')}save()}
+const pad=$('pad'),at=e=>{const r=pad.getBoundingClientRect();return[+((e.clientX-r.left)/r.width*109).toFixed(1),+((e.clientY-r.top)/r.height*109).toFixed(1)]};
+let penAt=0;
+// iPhone・iPad は pointerdown を止めても文字選択や手書き入力が始まるので、touch 側でも止める
+for(const t of['touchstart','touchmove','touchend'])pad.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+for(const t of['contextmenu','dragstart'])pad.addEventListener(t,e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(cur)e.preventDefault()});
+pad.addEventListener('pointerdown',e=>{
+  if(e.button)return;e.preventDefault();
+  const pen=e.pointerType=='pen';
+  if(pen)penAt=Date.now();
+  // ペンを使っている間は、手のひらや指の接触を線にしない
+  else if(e.pointerType=='touch'&&Date.now()-penAt<3000)return;
+  if(cur){if(!pen||cur.pen)return;strokes.pop();cur=null}
+  getSelection()?.removeAllRanges();document.activeElement?.blur?.();
+  document.body.classList.add('drawing');
+  if(sample){strokes=[];sample=false}
+  try{pad.setPointerCapture(e.pointerId)}catch{}
+  undone=[];cur={id:e.pointerId,pen,s:[at(e)]};strokes.push(cur.s);ink();
+});
+pad.addEventListener('pointermove',e=>{
+  if(!cur||e.pointerId!=cur.id)return;
+  if(cur.pen)penAt=Date.now();
+  const ev=e.getCoalescedEvents?.()||[];
+  for(const x of ev.length?ev:[e]){const p=at(x),q=cur.s.at(-1);if(Math.hypot(p[0]-q[0],p[1]-q[1])>.6)cur.s.push(p)}
+  $('ink').lastChild.setAttribute('points',cur.s.map(p=>p.join()).join(' '));
+});
+const end=e=>{if(cur&&e.pointerId==cur.id){if(cur.pen)penAt=Date.now();cur=null;document.body.classList.remove('drawing');changed()}};
+pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+$('undo').onclick=()=>{if(strokes.length){undone.push(strokes.pop());sample=false;changed()}};
+$('redo').onclick=()=>{if(undone.length){strokes.push(undone.pop());changed()}};
+$('clear').onclick=()=>{undone=strokes.reverse();strokes=[];sample=false;changed()};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&!e.target.matches('input')){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}});
+
+function show(l,title){list=l;shown=12;$('ct').textContent=title;cands()}
+function cands(){
+  $('cands').replaceChildren(...list.slice(0,shown).map(k=>{const b=el('button',{textContent:k,onclick:()=>open(k,true)});b.setAttribute('aria-pressed',k==sel);return b}));
+  $('more').hidden=list.length<=shown;
+  $('none').hidden=!!list.length;$('none').textContent=$('q').value||$('sc').value?'見つかりませんでした。読み・部品・画数を変えてみてください。':'書くと、ここに候補が並びます。';
+}
+$('more').onclick=()=>{shown+=36;cands()};
+
+for(let i=1;i<=29;i++)$('sc').append(el('option',{value:i,textContent:i+'画'}));
+const hira=s=>s.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).trim();
+let seq=0;
+async function search(){
+  const q=hira($('q').value),n=+$('sc').value,me=++seq;save();
+  if(!q&&!n){req++;if(strokes.length)ask();else show([],'候補');return}
+  req++;
+  try{readings??=await (await fetch('data/readings.json')).json()}catch{$('ct').textContent='読みのデータを読み込めませんでした';return}
+  if(me!=seq)return;
+  const hit=[];
+  const by=[...q].filter(c=>/\p{Script=Han}/u.test(c));
+  for(const [k,r,m,g,f,ps] of readings){
+    if(n&&m!=n)continue;
+    let s=0;
+    if(q){const a=r.split(' ');s=q.includes(k)?0:a.includes(q)||by.length&&by.length==[...q].length&&by.every(c=>ps.includes(c))?1:a.some(x=>x.startsWith(q))?2:9;if(s==9)continue}
+    hit.push([s*1e5+(f||(g?3000:9000)),k]);
+  }
+  show(hit.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),`${q?`「${$('q').value.trim()}」`:''}${n?n+'画':''}の漢字 ${hit.length}字`);
+}
+$('q').oninput=search;$('sc').onchange=search;
+
+const load=k=>{const c=k.codePointAt(0),h=c>=0x4e00&&c<0xa000?'k'+(c>>10):'etc';return shards[h]??=fetch(`data/${h}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete shards[h];throw e})};
+const GR={8:'常用（中学以上）',9:'人名用',10:'人名用'};
+async function open(k,user){
+  sel=k;cands();let d;
+  try{d=(await load(k))[k]}catch{$('msg').textContent=`「${k}」の情報を読み込めませんでした。もう一度押してください。`;return}
+  if(sel!=k||!d)return;
+  const [p,on,kun,en,,parts,words]=d;
+  $('k').textContent=k;
+  about(k);
+  $('jt').href=`https://kanji.jitenon.jp/kousei/${encodeURIComponent(k)}/`;
+  const row=(t,v,c='')=>v.length?[el('dt',{textContent:t}),el('dd',{className:c},...v)]:[];
+  const kn=kun.flatMap((r,i)=>{const [a,b]=r.split('.');return[i?'、':'',a,b?el('span',{className:'ok',textContent:b}):'']});
+  $('dl').replaceChildren(...row('音読み',on.length?[on.join('、')]:[],'r'),...row('訓読み',kn,'r'),...row('部品',parts.filter(x=>[...x].length==1).map(x=>el('button',{className:'part',textContent:x,title:`「${x}」を含む漢字を探す`,onclick:()=>{$('q').value=x;$('sc').value='';search();$('ct').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})}}))),...row('英語の意味',en.length?[en.join(', ')]:[]));
+  $('words').replaceChildren(...words.length?[el('h2',{textContent:'使われる言葉'}),...words.map(([w,r])=>el('ruby',{},w,el('rt',{textContent:r})))]:[]);
+  $('detail').hidden=false;paths=p;
+  if(user){
+    viewed=[k,...viewed.filter(x=>x!=k)].slice(0,14);try{localStorage.setItem('tegaki-hist',JSON.stringify(viewed))}catch{}
+    hist();save();
+    if(innerWidth<=640)$('detail').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
+  }
+  if(user&&!calm.matches)play();else{stop();draw(paths.length)}
+}
+async function about(k){
+  try{readings??=await (await fetch('data/readings.json')).json()}catch{return}
+  const r=readings.find(x=>x[0]==k);
+  if(sel!=k||!r)return;
+  $('info').textContent=[r[2]+'画',GR[r[3]]||(r[3]?`小学${r[3]}年`:''),r[6]?`部首 ${r[6]}`:''].filter(Boolean).join('　');
+}
+function draw(n,anim){
+  step=n;
+  $('order').replaceChildren(sv('path',{d:'M54.5 0V109M0 54.5H109',class:'guide',style:'stroke:#e9a79c;stroke-width:.5'}),...paths.map(d=>sv('path',{d,class:'ghost'})),...paths.slice(0,n).map((d,i)=>sv('path',{d,class:i==n-1&&n<paths.length||anim&&i==n-1?'now':''})));
+  $('sn').textContent=`${n}/${paths.length}`;$('prev').disabled=n<=0;$('next').disabled=n>=paths.length;
+  if(anim&&n){const e=$('order').lastChild,L=e.getTotalLength(),t=180+L*5;e.animate([{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{duration:t,easing:'ease-in-out'});return t}
+  return 500;
+}
+function stop(){clearTimeout(timer);timer=0;$('play').textContent='再生'}
+function play(){stop();$('play').textContent='停止';let i=0;const go=()=>{if(i>=paths.length){stop();draw(paths.length);return}timer=setTimeout(go,draw(++i,!calm.matches)+160)};go()}
+$('play').onclick=()=>timer?(stop(),draw(step)):play();
+$('prev').onclick=()=>{stop();draw(step-1)};$('next').onclick=()=>{stop();draw(step+1,!calm.matches)};
+function hist(){$('hs').hidden=!viewed.length;$('hist').replaceChildren(...viewed.map(k=>el('button',{textContent:k,onclick:()=>open(k,true)})))}
+const copy=async(b,t)=>{if(!t)return;let m='コピーしました';try{await navigator.clipboard.writeText(t)}catch{m='コピーできません'}b.textContent=m;setTimeout(()=>b.textContent='コピー',1500)};
+$('copy').onclick=e=>{copy(e.currentTarget,sel);auto()};$('mcopy').onclick=e=>copy(e.currentTarget,$('memo').value);
+$('add').onclick=()=>{auto();$('memo').value+=sel;const b=$('add');b.textContent='入れました';setTimeout(()=>b.textContent='メモに入れる',1200);save()};
+$('memo').oninput=save;
+
+// ---- 字の癖データ（作者だけが記録できる） ----
+const hex=k=>'u'+k.codePointAt(0).toString(16);
+const pack=s=>s.map(q=>q.map(p=>p.map(v=>Math.round(v*10)/10).join()).join(' ')).join('|');
+const unpack=t=>t.split('|').map(q=>q.split(' ').map(p=>p.split(',').map(Number)));
+let chain=Promise.resolve();
+// 1字1文書。書く前に必ず最新を読み、続けて押されても順番に保存する
+function edit(k,fn){
+  const job=chain.then(async()=>{
+    const ref=store.doc(hex(k)),snap=await ref.get();
+    if(snap.metadata.fromCache)throw{code:'unavailable'};
+    const items=fn(snap.exists?[...snap.data().items]:[]);
+    if(items.length)await ref.set({k,items:items.slice(-20)});else await ref.delete();
+  });
+  chain=job.catch(()=>{});return job;
+}
+const fail=e=>$('ks').textContent=$('msg').textContent=e?.code=='quota_exceeded'?'保存場所がいっぱいで記録できませんでした。いらない字を消してください。':'記録を保存できませんでした。通信を確かめて、もう一度試してください。';
+async function record(k,how){
+  if(!store||!strokes.length||sample||recorded)return false;
+  const at=Date.now(),raw=pack(strokes),i=ranks.indexOf(k);recorded=k;
+  try{await edit(k,a=>[...a,{raw,at,how,rank:i+1}])}catch(e){recorded=null;fail(e);return false}
+  $('msg').textContent=`「${k}」の書き方を記録しました。`;return true;
+}
+// 手書きの候補から選んだ字だけを記録する。読み検索で見つけた字は対象外
+const auto=()=>{if(!$('q').value&&!$('sc').value&&!odai&&ranks.includes(sel))record(sel,'use')};
+function kuseList(){
+  const all=[...kuse].flatMap(([k,a])=>a.map(x=>({k,...x}))).sort((a,b)=>b.at-a.at);
+  $('kn').textContent=all.length?`${kuse.size}字・${all.length}件`:'';
+  $('kl').replaceChildren(...all.slice(0,kshown).map(x=>{
+    const g=sv('svg',{viewBox:'-3 -3 115 115','aria-hidden':'true'});
+    g.append(...unpack(x.raw).map(s=>sv('polyline',{points:(s.length>1?s:[s[0],s[0]]).join(' ')})));
+    const b=el('button',{textContent:'消す'});b.setAttribute('aria-label',`「${x.k}」の記録を消す`);
+    b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='本当に消す';setTimeout(()=>{delete b.dataset.sure;b.textContent='消す'},3000);return}
+      b.disabled=true;try{await edit(x.k,a=>a.filter(y=>y.at!=x.at))}catch(e){b.disabled=false;fail(e)}};
+    return el('div',{},g,x.k,b);
+  }));
+  $('kmore').hidden=all.length<=kshown;
+}
+$('kmore').onclick=()=>{kshown+=48;kuseList()};
+async function nextOdai(k){
+  try{readings??=await (await fetch('data/readings.json')).json()}catch{$('ks').textContent='お題を読み込めませんでした。';return}
+  // よく使う字のうち、まだ記録がないものから
+  const r=k?readings.find(x=>x[0]==k):readings.filter(x=>x[3]&&x[4]&&!kuse.has(x[0])&&!skipped.has(x[0])).sort((a,b)=>a[4]-b[4])[0];
+  if(!r){endOdai();$('ks').textContent='お題をすべて書き終えました。';return}
+  odai=r[0];$('odai').hidden=false;$('ok').textContent=odai;$('oy').textContent=r[1].split(' ').slice(0,3).join('・');save();
+}
+const wipe=()=>{strokes=[];undone=[];sample=false;changed()};
+function endOdai(){odai='';$('odai').hidden=true;save()}
+$('ostart').onclick=()=>{wipe();nextOdai();$('pad').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})};
+$('oskip').onclick=()=>{skipped.add(odai);wipe();nextOdai()};
+$('oend').onclick=()=>{endOdai();note()};
+$('orec').onclick=async()=>{
+  const k=odai;if(!strokes.length||sample){$('msg').textContent=`マスに「${k}」を書いてから押してください。`;return}
+  const m=readings.find(x=>x[0]==k)[2],n=strokes.length;
+  if(n>m+3||n*3<m){$('msg').textContent=`${m}画の字に${n}画なので、記録しませんでした。書き直してください。`;return}
+  $('orec').disabled=true;
+  if(await record(k,'odai')){skipped.add(k);wipe();await nextOdai();$('msg').textContent=`「${k}」を記録しました。`}
+  $('orec').disabled=false;
+};
+// このブラウザの中だけの保存場所。アカウントの保存場所と同じ使い方ができる
+const LK='tegaki-kuse';
+const local={
+  read(){try{return JSON.parse(localStorage.getItem(LK))||{}}catch{return{}}},
+  write(o){localStorage.setItem(LK,JSON.stringify(o));local.tell?.()},
+  doc:id=>({
+    get:async()=>{const v=local.read()[id];return{exists:!!v,data:()=>v,metadata:{fromCache:false}}},
+    set:async v=>local.write({...local.read(),[id]:v}),
+    delete:async()=>{const o=local.read();delete o[id];local.write(o)}}),
+  onSnapshot(f){local.tell=()=>f({docs:Object.values(local.read()).map(v=>({data:()=>v})),metadata:{fromCache:false}});local.tell();return()=>local.tell=null}
+};
+function listen(){
+  off?.();
+  const slow=setTimeout(()=>$('ks').textContent='記録をまだ読み込めません。通信を確かめてください。',10000);
+  off=store.onSnapshot(q=>{
+    if(!q.metadata.fromCache){clearTimeout(slow);$('ks').textContent=''}
+    kuse=new Map(q.docs.map(d=>d.data()).filter(d=>d.items?.length).map(d=>[d.k,d.items]));
+    kuseList();
+    worker.postMessage({mine:[...kuse].flatMap(([k,a])=>a.slice(-5).map(x=>[k,Tegaki.encode(unpack(x.raw))]))});
+  },()=>{clearTimeout(slow);store=null;$('ks').textContent='記録を使えなくなりました。ページを開き直してください。'});
+}
+const add=(k,items)=>edit(k,a=>{const has=new Set(a.map(x=>x.at));return[...a,...items.filter(x=>!has.has(x.at))].sort((x,y)=>x.at-y.at)});
+// 作者としてログインしていればアカウントへ保存し、このブラウザに貯めた分も移す
+async function toCloud(){
+  if(!mode||!cloud||store==cloud)return;
+  store=cloud;$('kw').textContent='保存先：あなたのアカウント（ログインしたどの端末でも共通）';listen();
+  await chain;
+  for(const [id,v] of Object.entries(local.read())){
+    try{await add(v.k,v.items);const o=local.read();delete o[id];local.write(o)}catch(e){fail(e);return}
+  }
+}
+function setMode(on){
+  mode=on;try{localStorage.setItem('tegaki-mode',on?'1':'')}catch{}
+  $('kuse').hidden=!on;
+  if(on){store=local;$('kw').textContent='保存先：このブラウザだけ。「データをコピー」で持ち出せます。';listen();toCloud()}
+  else{off?.();off=null;store=null;kuse=new Map();if(odai)endOdai();$('kbox').hidden=true;worker.postMessage({mine:[]})}
+}
+// 隠し操作：題名を3秒以内に5回押す → 40秒以内にマスへ合言葉の漢字を書く
+const KEY='秘';let taps=[];
+document.querySelector('h1').onclick=()=>{
+  const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];
+  if(taps.length<5)return;
+  taps=[];wipe();asking=t;$('msg').textContent='合言葉は？';
+};
+function gate(){
+  clearTimeout(quiet);
+  if(!asking)return;
+  if(Date.now()-asking>40000){asking=0;return}
+  if(ranks.slice(0,3).includes(KEY))quiet=setTimeout(()=>{if(cur)return;asking=0;wipe();setMode(!mode);$('msg').textContent=mode?'蓄積モードを開きました。':'蓄積モードを閉じました。';if(mode)$('kuse').scrollIntoView({behavior:calm.matches?'auto':'smooth'})},1000);
+}
+$('koff').onclick=()=>{setMode(false);$('msg').textContent='蓄積モードを閉じました。記録は残っています。'};
+$('kout').onclick=async()=>{
+  if(!kuse.size){$('ks').textContent='まだ記録がありません。';return}
+  try{await navigator.clipboard.writeText(JSON.stringify([...kuse].map(([k,items])=>({k,items}))));$('ks').textContent=`${kuse.size}字分のデータをコピーしました。`}catch{$('ks').textContent='コピーできませんでした。'}
+};
+$('kin').onclick=()=>{$('kbox').hidden=!$('kbox').hidden;if(!$('kbox').hidden)$('ktext').focus()};
+$('kadd').onclick=async()=>{
+  let d;const pt='-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?',ok=new RegExp(`^${pt}([ |]${pt})*$`);
+  try{d=JSON.parse($('ktext').value).map(v=>({k:String(v.k),items:v.items.filter(x=>typeof x.raw=='string'&&ok.test(x.raw)&&Number.isFinite(x.at)).map(x=>({raw:x.raw,at:x.at,how:x.how=='odai'?'odai':'use',rank:+x.rank||0}))})).filter(v=>[...v.k].length==1&&v.items.length);if(!d.length)throw 0}
+  catch{$('ks').textContent='データの形が違うようです。「データをコピー」した中身をそのまま貼り付けてください。';return}
+  $('kadd').disabled=true;
+  try{for(const v of d)await add(v.k,v.items);$('ktext').value='';$('kbox').hidden=true;$('ks').textContent=`${d.length}字分を取り込みました。`}catch(e){fail(e)}
+  $('kadd').disabled=false;
+};
+try{if(localStorage.getItem('tegaki-mode'))setMode(true)}catch{}
+(async()=>{
+  const use=window.claude?.use;if(!use)return;
+  const [db,user]=await Promise.all([use('db'),use('user')]);
+  if(db&&user&&await user.isOwner()){cloud=db.collection('samples');toCloud()}
+})().catch(()=>{});
+
+async function start(d){
+  hist();
+  if(mode&&d?.odai)nextOdai(d.odai);
+  if(d?.strokes){strokes=d.strokes;sample=!!d.sample;$('memo').value=d.memo||'';$('q').value=d.q||'';$('sc').value=d.sc||'';ink();if(d.q||d.sc)search();else ask();if(d.sel)open(d.sel);return}
+  ink();cands();
+  try{
+    const [p]=(await load('猫'))['猫'];
+    if(strokes.length||$('q').value)return;
+    strokes=p.map(q=>{const e=sv('path',{d:q}),L=e.getTotalLength();return Array.from({length:14},(_,i)=>{const a=e.getPointAtLength(L*i/13);return[a.x,a.y]})});
+    sample=true;ink();ask();open('猫');
+  }catch{}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
