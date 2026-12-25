@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>手書き漢字さがし</title>
-<meta name="claude:search" content="手書きで漢字を探す辞書アプリ。朱色の面にある白いマスに指やマウスで漢字を書くと、候補がすぐ並ぶ。選ぶと筆順アニメーション、音読み・訓読み、部品、熟語が見られ、読み・部品・画数でも探せる。Handwriting kanji lookup, kanji dictionary, stroke order viewer.">
+<meta name="claude:search" content="手書きで漢字を探す辞書アプリ。朱色の面にある白いマスに指やマウスで漢字を書くと、候補がすぐ並ぶ。選ぶと筆順アニメーション、音読み・訓読み、部品、熟語、旧字・異体字が見られ、読み・部品・画数でも探せる。Handwriting kanji lookup, kanji dictionary, stroke order viewer.">
 <meta name="google-site-verification" content="FHivQ8PxvweWtK7SXKZDrhfPyEs0EgTUB6biAp5nii0" />
 <meta name="description" content="手書きで漢字を探せる辞書アプリ。筆順・読み・部品・熟語も見られます。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,7 +44,7 @@ h2{font-size:17px;margin:0 0 8px}
 #order path{fill:none;stroke:#1c1412;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #order .ghost{stroke:#e8dedb}#order .now{stroke:#d5351d}
 .step{display:flex;gap:6px;align-items:center;margin-top:8px}
-.step button{flex:1;padding:4px}.step span{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.step[hidden]{display:none}.step button{flex:1;padding:4px}.step span{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:10px}
 .head b{font:600 52px/1 var(--klee)}
 dl{margin:0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px 10px}
@@ -79,7 +79,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
   <article id="detail" hidden>
     <div class="top">
       <div class="fig"><svg id="order" viewBox="0 0 109 109" role="img" aria-label="筆順"></svg>
-        <div class="step"><button id="prev" aria-label="前の画">前</button><button id="play">再生</button><button id="next" aria-label="次の画">次</button><span id="sn"></span></div></div>
+        <p id="nostep" class="hint" hidden>この字は筆順データがありません。</p><div class="step" id="step"><button id="prev" aria-label="前の画">前</button><button id="play">再生</button><button id="next" aria-label="次の画">次</button><span id="sn"></span></div></div>
       <div><div class="head"><b id="k"></b><span id="info"></span></div><dl id="dl"></dl>
         <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button></div><p class="jt"><a id="jt" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
     </div>
@@ -91,7 +91,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
     <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。「苦手な字」では、読み取りを間違えやすい字だけが順に出ます。</p>
     <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">苦手な字を書いて貯める</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
     <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
-  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。</footer>
+  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。旧字・異体字：常用漢字表、KANJIDIC、<a href="https://www.unicode.org/license.txt">Unicode</a> Unihan。</footer>
 </div>
 </main>
 <script src="recognizer.js"></script>
@@ -101,7 +101,7 @@ const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',TOTAL=1446
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
+let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,byLink=false,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
 try{viewed=JSON.parse(localStorage.getItem('tegaki-hist'))||[]}catch{}
 
 const worker=new Worker('worker.js');
@@ -185,25 +185,33 @@ $('q').oninput=search;$('sc').onchange=search;
 
 const load=k=>{const c=k.codePointAt(0),h=c>=0x4e00&&c<0xa000?'k'+(c>>10):'etc';return shards[h]??=fetch(`data/${h}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete shards[h];throw e})};
 const GR={8:'常用（中学以上）',9:'人名用',10:'人名用'};
-async function open(k,user){
-  sel=k;cands();let d;
-  try{d=(await load(k))[k]}catch{$('msg').textContent=`「${k}」の情報を読み込めませんでした。もう一度押してください。`;return}
+const json=(f,c={})=>c[f]??=fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete json.c[f];throw e});
+json.c={};
+const KIN={o:'旧字',n:'新字',v:'異体字',s:'似た別字'};
+// linked：別の字の詳細や履歴から開いたとき。手書きの記録には使わない
+async function open(k,user,linked=false){
+  sel=k;byLink=linked;cands();let d,kin={},none=false;
+  try{
+    [d,kin]=await Promise.all([load(k).then(x=>x[k]),json('variants',json.c).then(v=>v[k]||{},()=>({}))]);
+    if(!d){const x=(await json('extra',json.c))[k];if(x){none=true;d=[[],x[0],x[1],x[2],0,[],[],x[3]]}}
+  }catch{$('msg').textContent=`「${k}」の情報を読み込めませんでした。もう一度押してください。`;return}
   if(sel!=k||!d)return;
   const [p,on,kun,en,,parts,words]=d;
   $('k').textContent=k;
-  about(k);
+  $('info').textContent=none&&d[7]?d[7]+'画':'';about(k);
   $('jt').href=`https://kanji.jitenon.jp/kousei/${encodeURIComponent(k)}/`;
   const row=(t,v,c='')=>v.length?[el('dt',{textContent:t}),el('dd',{className:c},...v)]:[];
   const kn=kun.flatMap((r,i)=>{const [a,b]=r.split('.');return[i?'、':'',a,b?el('span',{className:'ok',textContent:b}):'']});
-  $('dl').replaceChildren(...row('音読み',on.length?[on.join('、')]:[],'r'),...row('訓読み',kn,'r'),...row('部品',parts.filter(x=>[...x].length==1).map(x=>el('button',{className:'part',textContent:x,title:`「${x}」を含む漢字を探す`,onclick:()=>{$('q').value=x;$('sc').value='';search();$('ct').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})}}))),...row('英語の意味',en.length?[en.join(', ')]:[]));
+  $('dl').replaceChildren(...row('音読み',on.length?[on.join('、')]:[],'r'),...row('訓読み',kn,'r'),...Object.keys(KIN).flatMap(t=>row(KIN[t],[...kin[t]||''].map(x=>{const b=el('button',{className:'part',textContent:x,onclick:()=>open(x,true,true)});b.setAttribute('aria-label',`${KIN[t]}「${x}」を開く`);return b}))),...row('部品',parts.filter(x=>[...x].length==1).map(x=>el('button',{className:'part',textContent:x,title:`「${x}」を含む漢字を探す`,onclick:()=>{$('q').value=x;$('sc').value='';search();$('ct').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})}}))),...row('英語の意味',en.length?[en.join(', ')]:[]));
   $('words').replaceChildren(...words.length?[el('h2',{textContent:'使われる言葉'}),...words.map(([w,r])=>el('ruby',{},w,el('rt',{textContent:r})))]:[]);
-  $('detail').hidden=false;paths=p;
+  $('detail').hidden=false;paths=p;$('step').hidden=none;$('nostep').hidden=!none;
   if(user){
     viewed=[k,...viewed.filter(x=>x!=k)].slice(0,14);try{localStorage.setItem('tegaki-hist',JSON.stringify(viewed))}catch{}
     hist();save();
     if(innerWidth<=640)$('detail').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
   }
-  if(user&&!calm.matches)play();else{stop();draw(paths.length)}
+  if(none){stop();const t=sv('text',{x:54.5,y:86,'text-anchor':'middle','font-size':90,fill:'#1c1412',style:'font-family:var(--klee)'});t.textContent=k;$('order').replaceChildren(t)}
+  else if(user&&!calm.matches)play();else{stop();draw(paths.length)}
 }
 async function about(k){
   try{readings??=await (await fetch('data/readings.json')).json()}catch{return}
@@ -222,7 +230,7 @@ function stop(){clearTimeout(timer);timer=0;$('play').textContent='再生'}
 function play(){stop();$('play').textContent='停止';let i=0;const go=()=>{if(i>=paths.length){stop();draw(paths.length);return}timer=setTimeout(go,draw(++i,!calm.matches)+160)};go()}
 $('play').onclick=()=>timer?(stop(),draw(step)):play();
 $('prev').onclick=()=>{stop();draw(step-1)};$('next').onclick=()=>{stop();draw(step+1,!calm.matches)};
-function hist(){$('hs').hidden=!viewed.length;$('hist').replaceChildren(...viewed.map(k=>el('button',{textContent:k,onclick:()=>open(k,true)})))}
+function hist(){$('hs').hidden=!viewed.length;$('hist').replaceChildren(...viewed.map(k=>el('button',{textContent:k,onclick:()=>open(k,true,true)})))}
 const copy=async(b,t)=>{if(!t)return;let m='コピーしました';try{await navigator.clipboard.writeText(t)}catch{m='コピーできません'}b.textContent=m;setTimeout(()=>b.textContent='コピー',1500)};
 $('copy').onclick=e=>{copy(e.currentTarget,sel);auto()};$('mcopy').onclick=e=>copy(e.currentTarget,$('memo').value);
 $('add').onclick=()=>{auto();$('memo').value+=sel;const b=$('add');b.textContent='入れました';setTimeout(()=>b.textContent='メモに入れる',1200);save()};
@@ -251,7 +259,7 @@ async function record(k,how){
   $('msg').textContent=`「${k}」の書き方を記録しました。`;return true;
 }
 // 手書きの候補から選んだ字だけを記録する。読み検索で見つけた字は対象外
-const auto=()=>{if(!$('q').value&&!$('sc').value&&!odai&&ranks.includes(sel))record(sel,'use')};
+const auto=()=>{if(!$('q').value&&!$('sc').value&&!odai&&!byLink&&ranks.includes(sel))record(sel,'use')};
 function kuseList(){
   const all=[...kuse].flatMap(([k,a])=>a.map(x=>({k,...x}))).sort((a,b)=>b.at-a.at);
   $('kn').textContent=all.length?`${kuse.size}字・${all.length}件`:'';

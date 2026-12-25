@@ -5,6 +5,7 @@
 **サイト：** https://as-railway.github.io/kanji-tegaki/
 
 - 筆順アニメーション、音読み・訓読み、画数、学年、部首、部品、語例
+- 旧字・新字・異体字・似た別字を開いて見比べる
 - 読み・部品・画数からの検索
 - 認識はすべてブラウザの中で行い、書いた字は外部に送りません
 
@@ -26,6 +27,8 @@ python3 -m http.server 8000
 | `data/index.json` | 認識用のお手本 |
 | `data/readings.json` | 読み・画数・部品の検索用データ |
 | `data/k*.json`, `data/etc.json` | 漢字ごとの筆順・読み・語例 |
+| `data/variants.json` | 旧字・新字・異体字・似た別字の対応 |
+| `data/extra.json` | 筆順データがない字の読みと画数 |
 | `data/weak.json` | 読み取りを間違えやすい字（お題用） |
 | `data/kuse.json` | 追加の手書きデータ |
 
@@ -35,3 +38,4 @@ python3 -m http.server 8000
 
 - 筆順・部品：[KanjiVG](https://kanjivg.tagaini.net)（© Ulrich Apel、[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。座標を簡略化しています。
 - 読み・意味・語例：[EDRDG](https://www.edrdg.org/edrdg/licence.html) の KANJIDIC・JMdict（CC BY-SA 4.0）。[kanji-data](https://www.npmjs.com/package/kanji-data)（MIT）経由で取得しています。
+- 旧字・異体字：常用漢字表、KANJIDIC、[Unicode Unihan Database](https://www.unicode.org/license.txt)（© Unicode, Inc.）。似た別字は字の形を比べて作成しています。
