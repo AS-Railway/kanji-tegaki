@@ -24,6 +24,7 @@ python3 -m http.server 8000
 | `index.html` | 画面 |
 | `recognizer.js` | 手書き認識 |
 | `worker.js` | 認識を画面と別に動かす処理 |
+| `fonts/hoju-*.woff2` | Klee One にない字を補う書体 |
 | `data/index.json` | 認識用のお手本 |
 | `data/readings.json` | 読み・画数・部品の検索用データ |
 | `data/k*.json`, `data/etc.json` | 漢字ごとの筆順・読み・語例 |
@@ -39,3 +40,4 @@ python3 -m http.server 8000
 - 筆順・部品：[KanjiVG](https://kanjivg.tagaini.net)（© Ulrich Apel、[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。座標を簡略化しています。
 - 読み・意味・語例：[EDRDG](https://www.edrdg.org/edrdg/licence.html) の KANJIDIC・JMdict（CC BY-SA 4.0）。[kanji-data](https://www.npmjs.com/package/kanji-data)（MIT）経由で取得しています。
 - 旧字・異体字：常用漢字表、KANJIDIC、[Unicode Unihan Database](https://www.unicode.org/license.txt)（© Unicode, Inc.）。似た別字は字の形を比べて作成しています。
+- 補助書体（`fonts/`）：[LXGW WenKai](https://github.com/lxgw/LxgwWenKai) から必要な字を抜き出し、27字を KanjiVG の線から追加したもの。SIL Open Font License 1.1（`fonts/OFL.txt`）。

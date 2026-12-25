@@ -5,12 +5,15 @@
 <meta name="google-site-verification" content="FHivQ8PxvweWtK7SXKZDrhfPyEs0EgTUB6biAp5nii0" />
 <meta name="description" content="手書きで漢字を探せる辞書アプリ。筆順・読み・部品・熟語も見られます。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+JP&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1312);--ink:light-dark(#1c1412,#f6eeec);--sub:light-dark(#67524d,#c9b2ac);--shu:light-dark(#d5351d,#7d1c0e);--acc:light-dark(#bd2912,#ff8a73);--line:light-dark(#e6d9d6,#443330);--soft:light-dark(#faeeeb,#2b1e1b);--pad:light-dark(#fff,#f7f1ef);--klee:"Klee One","Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif}
+/* Klee One にない字を同じ手書き風で補う */
+@font-face{font-family:"Tegaki Hoju";font-weight:400;font-display:swap;src:url(fonts/hoju-400.woff2) format("woff2")}
+@font-face{font-family:"Tegaki Hoju";font-weight:600;font-display:swap;src:url(fonts/hoju-600.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1312);--ink:light-dark(#1c1412,#f6eeec);--sub:light-dark(#67524d,#c9b2ac);--shu:light-dark(#d5351d,#7d1c0e);--acc:light-dark(#bd2912,#ff8a73);--line:light-dark(#e6d9d6,#443330);--soft:light-dark(#faeeeb,#2b1e1b);--pad:light-dark(#fff,#f7f1ef);--klee:"Klee One","Tegaki Hoju","Hiragino Mincho ProN","Yu Mincho",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Tegaki Hoju",sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:8px;cursor:pointer;background:var(--soft);padding:6px 14px}
 button:disabled{opacity:.45;cursor:default}
@@ -55,13 +58,14 @@ ruby{font:400 26px/1.3 var(--klee);margin:0 20px 10px 0;display:inline-flex;flex
 #odai{border-top:1.5px solid #ffffff66;margin-top:10px;padding-top:6px}#odai p{margin:0}#odai b{font:600 56px/1.1 var(--klee);margin:0 12px;vertical-align:middle}#oc{float:right;line-height:62px;font-size:14px}
 .hint{color:var(--sub);font-size:14px;margin:0 0 6px;max-width:40em}#ks{margin:0 0 8px;font-size:15px}#ks:empty{display:none}#kbox{margin-top:12px}#kbox textarea{display:block;width:100%;margin:6px 0;font:16px/1.4 monospace;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px}
 #kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}#kl div{border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font:400 18px/1.3 var(--klee)}#kl svg{display:block;width:100%;background:var(--pad);border-radius:4px;margin-bottom:4px}#kl polyline{fill:none;stroke:#1c1412;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#kl button{width:100%;font:14px "Zen Kaku Gothic New",sans-serif;padding:4px;margin-top:4px}
-.words{margin-top:18px}.jt{margin:12px 0 0}.jt a{display:inline-block;padding:10px 0}.part{min-width:44px;padding:4px;margin:0 6px 6px 0;font:400 22px/1 var(--klee)}
+.kj{font:400 22px/1 var(--klee)}.words{margin-top:18px}.jt{margin:12px 0 0}.jt a{display:inline-block;padding:10px 0}.part{min-width:44px;padding:4px;margin:0 6px 6px 0;font:400 22px/1 var(--klee)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .acts .main{background:var(--shu);color:#fff;font-weight:700}
 .memo{display:flex;gap:8px}.memo input{flex:1;font:400 24px var(--klee)}
 section.low{margin-top:28px}
 #hist{display:flex;flex-wrap:wrap;gap:6px}#hist button{font:400 24px/1 var(--klee);width:44px;padding:0}
 footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
+@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr);gap:16px}.fig{max-width:240px}}
 @media(max-width:640px){main{display:block}.write{padding:14px 16px}.stick{position:static}h1{font-size:28px;margin-bottom:10px}#pad{max-height:52vh;aspect-ratio:1;width:min(100%,52vh);margin:auto}.find{padding-top:16px;display:flex;flex-direction:column}#ct,#cands,#none,#more{order:-1}#more{align-self:start}.search{margin:20px 0 0}#cands{grid-template-columns:repeat(6,minmax(0,1fr))}#cands button{font-size:30px}.top{grid-template-columns:minmax(0,1fr);gap:16px}.fig{max-width:240px}}
 </style></head><body>
 <main>
@@ -91,7 +95,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
     <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。「苦手な字」では、読み取りを間違えやすい字だけが順に出ます。</p>
     <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">苦手な字を書いて貯める</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
     <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
-  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。旧字・異体字：常用漢字表、KANJIDIC、<a href="https://www.unicode.org/license.txt">Unicode</a> Unihan。</footer>
+  <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。旧字・異体字：常用漢字表、KANJIDIC、<a href="https://www.unicode.org/license.txt">Unicode</a> Unihan。書体：Klee One、<a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a> と KanjiVG から作った補助書体（SIL OFL 1.1）。</footer>
 </div>
 </main>
 <script src="recognizer.js"></script>
@@ -217,7 +221,8 @@ async function about(k){
   try{readings??=await (await fetch('data/readings.json')).json()}catch{return}
   const r=readings.find(x=>x[0]==k);
   if(sel!=k||!r)return;
-  $('info').textContent=[r[2]+'画',GR[r[3]]||(r[3]?`小学${r[3]}年`:''),r[6]?`部首 ${r[6]}`:''].filter(Boolean).join('　');
+  $('info').textContent=[r[2]+'画',GR[r[3]]||(r[3]?`小学${r[3]}年`:''),].filter(Boolean).join('　');
+  if(r[6])$('info').append('　部首 ',el('span',{className:'kj',textContent:r[6]}));
 }
 function draw(n,anim){
   step=n;
