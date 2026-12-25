@@ -13,6 +13,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1312);--ink:light-dark(#1c1412,#f6eeec);--sub:light-dark(#67524d,#c9b2ac);--shu:light-dark(#d5351d,#7d1c0e);--acc:light-dark(#bd2912,#ff8a73);--line:light-dark(#e6d9d6,#443330);--soft:light-dark(#faeeeb,#2b1e1b);--pad:light-dark(#fff,#f7f1ef);--klee:"Klee One","Tegaki Hoju","Hiragino Mincho ProN","Yu Mincho",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body{overflow-anchor:none}
+.making #ct,.making #res{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Tegaki Hoju",sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:8px;cursor:pointer;background:var(--soft);padding:6px 14px}
@@ -30,7 +32,7 @@ h1{font:600 clamp(28px,3.6vw,40px)/1.1 var(--klee);margin:0 0 14px;user-select:n
 .tools{display:flex;gap:8px;margin-top:12px}
 .tools button{flex:1 1 auto;white-space:nowrap;padding-inline:8px;background:#fff;color:#8f1d0c;font-weight:700}
 .write :focus-visible{outline-color:#fff}
-#msg{margin:10px 0 0;font-size:15px;min-height:1.6em}
+#msg{margin:10px 0 0;font-size:15px;line-height:1.6;min-height:3.2em}
 .find{padding:24px clamp(16px,3vw,48px) 40px;max-width:900px;width:100%}
 .search{display:flex;gap:8px;margin-bottom:18px}
 .search input{flex:1}
@@ -67,7 +69,7 @@ section.low{margin-top:28px}
 #hist{display:flex;flex-wrap:wrap;gap:6px}#hist button{font:400 24px/1 var(--klee);width:44px;padding:0}
 footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
 @media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr);gap:16px}.fig{max-width:240px}}
-@media(max-width:640px){main{display:block}.write{padding:14px 16px}.stick{position:static}h1{font-size:28px;margin-bottom:10px}#pad{max-height:52vh;aspect-ratio:1;width:min(100%,52vh);margin:auto}.find{padding-top:16px;display:flex;flex-direction:column}#ct,#cands,#none,#more{order:-1}#more{align-self:start}.search{margin:20px 0 0}#cands{grid-template-columns:repeat(6,minmax(0,1fr))}#cands button{font-size:30px}.top{grid-template-columns:minmax(0,1fr);gap:16px}.fig{max-width:240px}}
+@media(max-width:640px){main{display:block}.write{padding:14px 16px}.stick{position:static}h1{font-size:28px;margin-bottom:10px}#pad{max-height:52vh;aspect-ratio:1;width:min(100%,52vh);margin:auto}.find{padding-top:16px;display:flex;flex-direction:column}#ct,#res{order:-1}.search{margin:20px 0 0}#cands{grid-template-columns:repeat(6,minmax(0,1fr))}#cands button{font-size:30px}.top{grid-template-columns:minmax(0,1fr);gap:16px}.fig{max-width:240px}}
 </style></head><body>
 <main>
 <div class="write"><div class="stick">
@@ -81,7 +83,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
 <div class="find">
   <div class="search"><input id="q" type="search" placeholder="読み・部品で探す（例：ねこ、田）" aria-label="読みか部品で探す" autocomplete="off"><select id="sc" aria-label="画数"><option value="">画数</option></select></div>
   <h2 id="ct">候補</h2>
-  <div id="cands"></div><p id="none" hidden></p><button id="more" hidden>候補をもっと見る</button>
+  <div id="res"><div id="cands"></div><p id="none" hidden></p><button id="more" hidden>候補をもっと見る</button></div>
   <article id="detail" hidden>
     <div class="top">
       <div class="fig"><svg id="order" viewBox="0 0 109 109" role="img" aria-label="筆順"></svg>
@@ -126,7 +128,9 @@ function ink(){
   $('ink').replaceChildren(...strokes.map(s=>sv('polyline',{points:(s.length>1?s:[s[0],s[0]]).map(p=>p.join()).join(' ')})));
   $('undo').disabled=$('clear').disabled=!strokes.length;$('redo').disabled=!undone.length;note();
 }
-function changed(){clearTimeout(quiet);recorded=null;ranks=[];$('q').value='';$('sc').value='';ink();if(strokes.length)ask();else{req++;show([],'候補')}save()}
+function changed(){clearTimeout(quiet);recorded=null;ranks=[];$('q').value='';$('sc').value='';ink();
+  // 筆順を作っている間は検索しない（候補が変わると画面が動いてしまうため）
+  if(making&&!asking)req++;else if(strokes.length)ask();else{req++;show([],'候補')}save()}
 const pad=$('pad'),at=e=>{const r=pad.getBoundingClientRect();return[+((e.clientX-r.left)/r.width*109).toFixed(1),+((e.clientY-r.top)/r.height*109).toFixed(1)]};
 let penAt=0;
 // iPhone・iPad は pointerdown を止めても文字選択や手書き入力が始まるので、touch 側でも止める
@@ -165,7 +169,11 @@ function cands(){
   $('cands').replaceChildren(...list.slice(0,shown).map(k=>{const b=el('button',{textContent:k,onclick:()=>open(k,true)});b.setAttribute('aria-pressed',k==sel);return b}));
   $('more').hidden=list.length<=shown;
   $('none').hidden=!!list.length;$('none').textContent=$('q').value||$('sc').value?'見つかりませんでした。読み・部品・画数を変えてみてください。':'書くと、ここに候補が並びます。';
+  keep();
 }
+// 候補欄は、一度広がったら縮めない（高さが変わるとマスの位置がずれるため）
+const keep=()=>{const e=$('res');if(shown==12&&!$('more').hidden&&e.offsetHeight)e.style.minHeight=Math.ceil(e.getBoundingClientRect().height)+'px'};
+addEventListener('resize',()=>{$('res').style.minHeight='';keep()});
 $('more').onclick=()=>{shown+=36;cands()};
 
 for(let i=1;i<=29;i++)$('sc').append(el('option',{value:i,textContent:i+'画'}));
@@ -330,13 +338,13 @@ async function nextMake(k){
   const baked=await json('hitsujun',json.c).catch(()=>({})),rest=order.filter(x=>!hitsu.has(x)&&!baked[x]&&!skipped.has(x)),c=k||rest[0];
   if(!c){endMake();$('ks').textContent='筆順がない字を一周しました。';return}
   if(odai)endOdai();
-  making=c;twice='';$('make').hidden=false;$('mt').textContent=$('guide').textContent=c;$('mc').textContent=`残り${rest.length}字`;
+  making=c;twice='';$('make').hidden=false;document.body.classList.add('making');$('mt').textContent=$('guide').textContent=c;$('mc').textContent=`残り${rest.length}字`;
   $('mj').href=`https://kanji.jitenon.jp/kousei/${encodeURIComponent(c)}/`;
   const n=(await json('extra',json.c).catch(()=>({})))[c]?.[3];
   if(making==c){$('mt').title=n||'';note();if(n&&!strokes.length)$('msg').textContent=`${n}画の字です。`}
   save();
 }
-function endMake(){making='';$('make').hidden=true;$('guide').textContent='';save()}
+function endMake(){if(!making)return;making='';document.body.classList.remove('making');if(strokes.length)ask();else show([],'候補');$('make').hidden=true;$('guide').textContent='';save()}
 const toPad=()=>$('pad').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
 $('mstart').onclick=()=>{wipe();nextMake();toPad()};
 $('mk').onclick=()=>{wipe();nextMake(sel);toPad()};
@@ -414,7 +422,7 @@ const KEY='秘';let taps=[];
 document.querySelector('h1').onclick=()=>{
   const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];
   if(taps.length<5)return;
-  taps=[];wipe();asking=t;$('msg').textContent='合言葉は？';
+  taps=[];endMake();asking=t;wipe();$('msg').textContent='合言葉は？';
 };
 function gate(){
   clearTimeout(quiet);
