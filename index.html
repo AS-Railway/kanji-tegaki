@@ -12,7 +12,7 @@
 @font-face{font-family:"Tegaki Hoju";font-weight:600;font-display:swap;src:url(fonts/hoju-600.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1312);--ink:light-dark(#1c1412,#f6eeec);--sub:light-dark(#67524d,#c9b2ac);--shu:light-dark(#d5351d,#7d1c0e);--acc:light-dark(#bd2912,#ff8a73);--line:light-dark(#e6d9d6,#443330);--soft:light-dark(#faeeeb,#2b1e1b);--pad:light-dark(#fff,#f7f1ef);--klee:"Klee One","Tegaki Hoju","Hiragino Mincho ProN","Yu Mincho",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 html,body{overflow-anchor:none}
 .making #ct,.making #res{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Tegaki Hoju",sans-serif;overflow-x:clip}
@@ -136,6 +136,7 @@ let penAt=0;
 // iPhone・iPad は pointerdown を止めても文字選択や手書き入力が始まるので、touch 側でも止める
 for(const t of['touchstart','touchmove','touchend'])pad.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 for(const t of['contextmenu','dragstart'])pad.addEventListener(t,e=>e.preventDefault());
+document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(cur)e.preventDefault()});
 pad.addEventListener('pointerdown',e=>{
   if(e.button)return;e.preventDefault();
