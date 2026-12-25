@@ -26,6 +26,7 @@ python3 -m http.server 8000
 | `data/index.json` | 認識用のお手本 |
 | `data/readings.json` | 読み・画数・部品の検索用データ |
 | `data/k*.json`, `data/etc.json` | 漢字ごとの筆順・読み・語例 |
+| `data/weak.json` | 読み取りを間違えやすい字（お題用） |
 | `data/kuse.json` | 追加の手書きデータ |
 
 ## データの出典とライセンス

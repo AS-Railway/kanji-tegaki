@@ -52,7 +52,7 @@ dt{color:var(--sub);font-size:14px;padding-top:2px}dd{margin:0;overflow-wrap:any
 dd.r{font-size:19px;line-height:1.45}
 .ok{color:var(--acc);font-weight:700}
 ruby{font:400 26px/1.3 var(--klee);margin:0 20px 10px 0;display:inline-flex;flex-direction:column-reverse;align-items:center}rt{display:block;font:13px "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
-#odai{border-top:1.5px solid #ffffff66;margin-top:10px;padding-top:6px}#odai p{margin:0}#odai b{font:600 56px/1.1 var(--klee);margin:0 12px;vertical-align:middle}
+#odai{border-top:1.5px solid #ffffff66;margin-top:10px;padding-top:6px}#odai p{margin:0}#odai b{font:600 56px/1.1 var(--klee);margin:0 12px;vertical-align:middle}#oc{float:right;line-height:62px;font-size:14px}
 .hint{color:var(--sub);font-size:14px;margin:0 0 6px;max-width:40em}#ks{margin:0 0 8px;font-size:15px}#ks:empty{display:none}#kbox{margin-top:12px}#kbox textarea{display:block;width:100%;margin:6px 0;font:16px/1.4 monospace;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px}
 #kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}#kl div{border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font:400 18px/1.3 var(--klee)}#kl svg{display:block;width:100%;background:var(--pad);border-radius:4px;margin-bottom:4px}#kl polyline{fill:none;stroke:#1c1412;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#kl button{width:100%;font:14px "Zen Kaku Gothic New",sans-serif;padding:4px;margin-top:4px}
 .words{margin-top:18px}.jt{margin:12px 0 0}.jt a{display:inline-block;padding:10px 0}.part{min-width:44px;padding:4px;margin:0 6px 6px 0;font:400 22px/1 var(--klee)}
@@ -70,7 +70,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
   <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="漢字を書くマス"><path class="guide" d="M54.5 0V109M0 54.5H109"/><g id="ink"></g></svg>
   <div class="tools"><button id="undo">1画もどす</button><button id="redo">やり直す</button><button id="clear">全部消す</button></div>
   <p id="msg" role="status">漢字データを読み込み中…</p>
-  <div id="odai" hidden><p>お題 <b id="ok"></b><span id="oy"></span></p><div class="tools"><button id="orec">記録して次へ</button><button id="oskip">飛ばす</button><button id="oend">終わる</button></div></div>
+  <div id="odai" hidden><p>お題 <b id="ok"></b><span id="oy"></span><span id="oc"></span></p><div class="tools"><button id="orec">記録して次へ</button><button id="oskip">飛ばす</button><button id="oend">終わる</button></div></div>
 </div></div>
 <div class="find">
   <div class="search"><input id="q" type="search" placeholder="読み・部品で探す（例：ねこ、田）" aria-label="読みか部品で探す" autocomplete="off"><select id="sc" aria-label="画数"><option value="">画数</option></select></div>
@@ -88,8 +88,8 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
   <section class="low"><h2><label for="memo">メモ（熟語を組み立ててコピー）</label></h2><div class="memo"><input id="memo" autocomplete="off"><button id="mcopy">コピー</button></div></section>
   <section class="low" id="hs" hidden><h2>最近見た漢字</h2><div id="hist"></div></section>
   <section class="low" id="kuse" hidden><h2>字の癖データ <span id="kn"></span></h2>
-    <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。</p>
-    <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">お題を書いて貯める</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
+    <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。「苦手な字」では、読み取りを間違えやすい字だけが順に出ます。</p>
+    <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">苦手な字を書いて貯める</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
     <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
   <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。</footer>
 </div>
@@ -101,7 +101,7 @@ const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',TOTAL=1446
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
+let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
 try{viewed=JSON.parse(localStorage.getItem('tegaki-hist'))||[]}catch{}
 
 const worker=new Worker('worker.js');
@@ -267,11 +267,12 @@ function kuseList(){
 }
 $('kmore').onclick=()=>{kshown+=48;kuseList()};
 async function nextOdai(k){
-  try{readings??=await (await fetch('data/readings.json')).json()}catch{$('ks').textContent='お題を読み込めませんでした。';return}
-  // よく使う字のうち、まだ記録がないものから
-  const r=k?readings.find(x=>x[0]==k):readings.filter(x=>x[3]&&x[4]&&!kuse.has(x[0])&&!skipped.has(x[0])).sort((a,b)=>a[4]-b[4])[0];
-  if(!r){endOdai();$('ks').textContent='お題をすべて書き終えました。';return}
-  odai=r[0];$('odai').hidden=false;$('ok').textContent=odai;$('oy').textContent=r[1].split(' ').slice(0,3).join('・');save();
+  try{readings??=await (await fetch('data/readings.json')).json();weak??=await (await fetch('data/weak.json')).json()}catch{$('ks').textContent='お題を読み込めませんでした。';return}
+  // 読み取りを間違えやすい字のうち、まだ記録がないもの。間違えやすく、よく使う順
+  const rest=weak.filter(x=>!kuse.has(x)&&!skipped.has(x));
+  const r=k?readings.find(x=>x[0]==k):readings.find(x=>x[0]==rest[0]);
+  if(!r){endOdai();$('ks').textContent='苦手な字はこれで一周しました。ふだん使って外れた字も、選べば記録されます。';return}
+  odai=r[0];$('odai').hidden=false;$('ok').textContent=odai;$('oy').textContent=r[1].split(' ').slice(0,3).join('・');$('oc').textContent=`残り${rest.length}字`;save();
 }
 const wipe=()=>{strokes=[];undone=[];sample=false;changed()};
 function endOdai(){odai='';$('odai').hidden=true;save()}
