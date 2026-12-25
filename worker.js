@@ -16,6 +16,7 @@ async function boot() {
   db = Tegaki.load(JSON.parse(await new Blob(parts).text()));
   // 作者の手書きデータ（公開版に組み込み済みのもの）。なくても動く
   try { const k = await fetch('data/kuse.json'); if (k.ok) baked = await k.json(); } catch {}
+  try { const h = await fetch('data/hitsujun.json'); if (h.ok) baked = baked.concat(Object.entries(await h.json()).map(([k, raw]) => [k, Tegaki.encode(Tegaki.unpack(raw))])); } catch {}
   mix();
   postMessage({ type: 'ready', count: db.length });
 }

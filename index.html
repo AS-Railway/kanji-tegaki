@@ -25,6 +25,7 @@ h1{font:600 clamp(28px,3.6vw,40px)/1.1 var(--klee);margin:0 0 14px;user-select:n
 .write,button,h2,.drawing,.drawing *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #pad{display:block;width:100%;aspect-ratio:1;background:var(--pad);border-radius:6px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .guide{stroke:#e9a79c;stroke-width:.5;stroke-dasharray:2 2;fill:none}
+#guide{font-family:var(--klee);fill:#ecd9d5;pointer-events:none}
 #ink polyline{fill:none;stroke:#1c1412;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .tools{display:flex;gap:8px;margin-top:12px}
 .tools button{flex:1 1 auto;white-space:nowrap;padding-inline:8px;background:#fff;color:#8f1d0c;font-weight:700}
@@ -55,8 +56,8 @@ dt{color:var(--sub);font-size:14px;padding-top:2px}dd{margin:0;overflow-wrap:any
 dd.r{font-size:19px;line-height:1.45}
 .ok{color:var(--acc);font-weight:700}
 ruby{font:400 26px/1.3 var(--klee);margin:0 20px 10px 0;display:inline-flex;flex-direction:column-reverse;align-items:center}rt{display:block;font:13px "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
-#odai{border-top:1.5px solid #ffffff66;margin-top:10px;padding-top:6px}#odai p{margin:0}#odai b{font:600 56px/1.1 var(--klee);margin:0 12px;vertical-align:middle}#oc{float:right;line-height:62px;font-size:14px}
-.hint{color:var(--sub);font-size:14px;margin:0 0 6px;max-width:40em}#ks{margin:0 0 8px;font-size:15px}#ks:empty{display:none}#kbox{margin-top:12px}#kbox textarea{display:block;width:100%;margin:6px 0;font:16px/1.4 monospace;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px}
+.ml{font-size:14px}.ml a{color:#fff;display:inline-block;padding:8px 0}#odai,#make{border-top:1.5px solid #ffffff66;margin-top:10px;padding-top:6px}#odai p,#make p{margin:0}#odai b,#make b{font:600 56px/1.1 var(--klee);margin:0 12px;vertical-align:middle}#oc,#mc{float:right;line-height:62px;font-size:14px}
+.hint{color:var(--sub);font-size:14px;margin:0 0 6px;max-width:40em}#ks{margin:0 0 8px;font-size:15px}#ks:empty{display:none}#kbox{margin-top:12px}#hl:not(:empty){margin-top:14px}#kbox textarea{display:block;width:100%;margin:6px 0;font:16px/1.4 monospace;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px}
 #kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}#kl div{border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font:400 18px/1.3 var(--klee)}#kl svg{display:block;width:100%;background:var(--pad);border-radius:4px;margin-bottom:4px}#kl polyline{fill:none;stroke:#1c1412;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#kl button{width:100%;font:14px "Zen Kaku Gothic New",sans-serif;padding:4px;margin-top:4px}
 .kj{font:400 22px/1 var(--klee)}.words{margin-top:18px}.jt{margin:12px 0 0}.jt a{display:inline-block;padding:10px 0}.part{min-width:44px;padding:4px;margin:0 6px 6px 0;font:400 22px/1 var(--klee)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -71,10 +72,11 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
 <main>
 <div class="write"><div class="stick">
   <h1>手書き漢字さがし</h1>
-  <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="漢字を書くマス"><path class="guide" d="M54.5 0V109M0 54.5H109"/><g id="ink"></g></svg>
+  <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="漢字を書くマス"><path class="guide" d="M54.5 0V109M0 54.5H109"/><text id="guide" x="54.5" y="87" text-anchor="middle" font-size="96"></text><g id="ink"></g></svg>
   <div class="tools"><button id="undo">1画もどす</button><button id="redo">やり直す</button><button id="clear">全部消す</button></div>
   <p id="msg" role="status">漢字データを読み込み中…</p>
   <div id="odai" hidden><p>お題 <b id="ok"></b><span id="oy"></span><span id="oc"></span></p><div class="tools"><button id="orec">記録して次へ</button><button id="oskip">飛ばす</button><button id="oend">終わる</button></div></div>
+  <div id="make" hidden><p>筆順を作る <b id="mt"></b><span id="mc"></span></p><p class="ml">うすい字を、正しい筆順でなぞってください。<a id="mj" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p><div class="tools"><button id="msave">保存して次へ</button><button id="mskip">飛ばす</button><button id="mend">終わる</button></div></div>
 </div></div>
 <div class="find">
   <div class="search"><input id="q" type="search" placeholder="読み・部品で探す（例：ねこ、田）" aria-label="読みか部品で探す" autocomplete="off"><select id="sc" aria-label="画数"><option value="">画数</option></select></div>
@@ -85,7 +87,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
       <div class="fig"><svg id="order" viewBox="0 0 109 109" role="img" aria-label="筆順"></svg>
         <p id="nostep" class="hint" hidden>この字は筆順データがありません。</p><div class="step" id="step"><button id="prev" aria-label="前の画">前</button><button id="play">再生</button><button id="next" aria-label="次の画">次</button><span id="sn"></span></div></div>
       <div><div class="head"><b id="k"></b><span id="info"></span></div><dl id="dl"></dl>
-        <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button></div><p class="jt"><a id="jt" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
+        <div class="acts"><button class="main" id="add">メモに入れる</button><button id="copy">コピー</button><button id="mk" hidden></button><button id="mkdel" hidden>作った筆順を消す</button></div><p class="jt"><a id="jt" href="https://kanji.jitenon.jp/">漢字辞典オンラインで調べる</a></p></div>
     </div>
     <div class="words" id="words"></div>
   </article>
@@ -93,8 +95,8 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}a{color:var(--acc)}
   <section class="low" id="hs" hidden><h2>最近見た漢字</h2><div id="hist"></div></section>
   <section class="low" id="kuse" hidden><h2>字の癖データ <span id="kn"></span></h2>
     <p class="hint">手書きで見つけた字を「メモに入れる」か「コピー」すると、書いた形が記録されます。「苦手な字」では、読み取りを間違えやすい字だけが順に出ます。</p>
-    <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">苦手な字を書いて貯める</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
-    <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
+    <p id="ks" role="status"></p><p id="kw" class="hint"></p><div class="acts"><button class="main" id="ostart">苦手な字を書いて貯める</button><button class="main" id="mstart">筆順を作る</button><button id="kout">データをコピー</button><button id="kin">データを貼り付け</button><button id="koff">蓄積モードを閉じる</button></div>
+    <div id="kbox" hidden><label for="ktext">別のブラウザでコピーしたデータを貼り付けてください</label><textarea id="ktext" rows="4"></textarea><button id="kadd">取り込む</button></div><div id="hl"></div><div id="kl"></div><button id="kmore" hidden>もっと見る</button></section>
   <footer>筆順：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0、座標を簡略化）。読み・語例：<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> の KANJIDIC・JMdict（CC BY-SA）、<a href="https://www.npmjs.com/package/kanji-data">kanji-data</a> 経由。旧字・異体字：常用漢字表、KANJIDIC、<a href="https://www.unicode.org/license.txt">Unicode</a> Unihan。書体：Klee One、<a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a> と KanjiVG から作った補助書体（SIL OFL 1.1）。</footer>
 </div>
 </main>
@@ -105,7 +107,7 @@ const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',TOTAL=1446
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,byLink=false,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
+let strokes=[],undone=[],sample=false,cur=null,sel='',list=[],shown=12,ready=false,req=0,step=0,paths=[],timer=0,readings=null,weak=null,byLink=false,making='',order=null,hitsu=new Map(),sstore=null,scloud=null,soff=null,isExtra=false,shards={},viewed=[],ranks=[],kuse=new Map(),store=null,recorded=null,odai='',kshown=24,skipped=new Set(),mode=false,asking=0,quiet=0,cloud=null,off=null;
 try{viewed=JSON.parse(localStorage.getItem('tegaki-hist'))||[]}catch{}
 
 const worker=new Worker('worker.js');
@@ -116,9 +118,9 @@ worker.onmessage=({data:d})=>{
   if(d.type=='result'&&d.id==req&&strokes.length){ranks=d.list.map(x=>x.k);show(ranks,'候補（近い順）');gate()}
 };
 worker.onerror=()=>$('msg').textContent='認識を始められませんでした。ページを開き直してください。';
-const note=()=>{if(ready)$('msg').textContent=sample?'見本の「猫」です。書きはじめると消えます。':strokes.length?`${strokes.length}画`:'マスに漢字を書いてください。筆順や画数が違っても探せます。'};
+const note=()=>{if(ready)$('msg').textContent=sample?'見本の「猫」です。書きはじめると消えます。':making?(strokes.length?`${strokes.length}画書きました。`:'うすい字をなぞってください。'):strokes.length?`${strokes.length}画`:'マスに漢字を書いてください。筆順や画数が違っても探せます。'};
 const ask=()=>{if(ready&&strokes.length)worker.postMessage({id:++req,strokes})};
-const save=()=>window.claude?.hot?.snapshot(()=>({strokes,sample,sel,memo:$('memo').value,q:$('q').value,sc:$('sc').value,odai}));
+const save=()=>window.claude?.hot?.snapshot(()=>({strokes,sample,sel,memo:$('memo').value,q:$('q').value,sc:$('sc').value,odai,making}));
 
 function ink(){
   $('ink').replaceChildren(...strokes.map(s=>sv('polyline',{points:(s.length>1?s:[s[0],s[0]]).map(p=>p.join()).join(' ')})));
@@ -197,12 +199,15 @@ async function open(k,user,linked=false){
   sel=k;byLink=linked;cands();let d,kin={},none=false;
   try{
     [d,kin]=await Promise.all([load(k).then(x=>x[k]),json('variants',json.c).then(v=>v[k]||{},()=>({}))]);
-    if(!d){const x=(await json('extra',json.c))[k];if(x){none=true;d=[[],x[0],x[1],x[2],0,[],[],x[3]]}}
+    if(!d){const x=(await json('extra',json.c))[k];if(x){
+      // 自分で作った筆順、公開版に組み込んだ筆順の順に探す
+      const raw=hitsu.get(k)?.raw||(await json('hitsujun',json.c).catch(()=>({})))[k];none=!raw;isExtra=true;
+      d=[raw?unpack(raw).map(smooth):[],x[0],x[1],x[2],0,[],[],raw?raw.split('|').length:x[3]]}}else isExtra=false
   }catch{$('msg').textContent=`「${k}」の情報を読み込めませんでした。もう一度押してください。`;return}
   if(sel!=k||!d)return;
   const [p,on,kun,en,,parts,words]=d;
   $('k').textContent=k;
-  $('info').textContent=none&&d[7]?d[7]+'画':'';about(k);
+  $('info').textContent=d[7]?d[7]+'画':'';$('mk').hidden=!(mode&&isExtra);$('mk').textContent=none?'この字の筆順を作る':'筆順を作り直す';$('mkdel').hidden=!(mode&&hitsu.has(k));about(k);
   $('jt').href=`https://kanji.jitenon.jp/kousei/${encodeURIComponent(k)}/`;
   const row=(t,v,c='')=>v.length?[el('dt',{textContent:t}),el('dd',{className:c},...v)]:[];
   const kn=kun.flatMap((r,i)=>{const [a,b]=r.split('.');return[i?'、':'',a,b?el('span',{className:'ok',textContent:b}):'']});
@@ -243,8 +248,26 @@ $('memo').oninput=save;
 
 // ---- 字の癖データ（作者だけが記録できる） ----
 const hex=k=>'u'+k.codePointAt(0).toString(16);
+// 手で書いた線のふるえを取り、角を残したなめらかな線にする
+function thin(p,e){
+  if(p.length<3)return p;
+  const [a,b]=[p[0],p.at(-1)],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let m=0,i=0;
+  for(let j=1;j<p.length-1;j++){const q=p[j],d=L?Math.abs((b[0]-a[0])*(a[1]-q[1])-(a[0]-q[0])*(b[1]-a[1]))/L:Math.hypot(q[0]-a[0],q[1]-a[1]);if(d>m){m=d;i=j}}
+  return m>e?[...thin(p.slice(0,i+1),e).slice(0,-1),...thin(p.slice(i),e)]:[a,b];
+}
+function smooth(pts){
+  const p=thin(pts,.9),f=v=>+v.toFixed(1);
+  if(p.length<2)return`M${f(p[0][0])},${f(p[0][1])}l.1,.1`;
+  const sharp=i=>{const a=p[i-1],b=p[i],c=p[i+1];if(!a||!c)return true;const u=[b[0]-a[0],b[1]-a[1]],w=[c[0]-b[0],c[1]-b[1]];return(u[0]*w[0]+u[1]*w[1])/((Math.hypot(...u)*Math.hypot(...w))||1)<.45};
+  let d=`M${f(p[0][0])},${f(p[0][1])}`;
+  for(let i=0;i<p.length-1;i++){
+    const b=p[i],c=p[i+1],a=sharp(i)?b:p[i-1],e=sharp(i+1)?c:p[i+2];
+    d+=`C${f(b[0]+(c[0]-a[0])/6)},${f(b[1]+(c[1]-a[1])/6)},${f(c[0]-(e[0]-b[0])/6)},${f(c[1]-(e[1]-b[1])/6)},${f(c[0])},${f(c[1])}`;
+  }
+  return d;
+}
 const pack=s=>s.map(q=>q.map(p=>p.map(v=>Math.round(v*10)/10).join()).join(' ')).join('|');
-const unpack=t=>t.split('|').map(q=>q.split(' ').map(p=>p.split(',').map(Number)));
+const unpack=Tegaki.unpack;
 let chain=Promise.resolve();
 // 1字1文書。書く前に必ず最新を読み、続けて押されても順番に保存する
 function edit(k,fn){
@@ -264,7 +287,7 @@ async function record(k,how){
   $('msg').textContent=`「${k}」の書き方を記録しました。`;return true;
 }
 // 手書きの候補から選んだ字だけを記録する。読み検索で見つけた字は対象外
-const auto=()=>{if(!$('q').value&&!$('sc').value&&!odai&&!byLink&&ranks.includes(sel))record(sel,'use')};
+const auto=()=>{if(!$('q').value&&!$('sc').value&&!odai&&!making&&!byLink&&ranks.includes(sel))record(sel,'use')};
 function kuseList(){
   const all=[...kuse].flatMap(([k,a])=>a.map(x=>({k,...x}))).sort((a,b)=>b.at-a.at);
   $('kn').textContent=all.length?`${kuse.size}字・${all.length}件`:'';
@@ -289,7 +312,7 @@ async function nextOdai(k){
 }
 const wipe=()=>{strokes=[];undone=[];sample=false;changed()};
 function endOdai(){odai='';$('odai').hidden=true;save()}
-$('ostart').onclick=()=>{wipe();nextOdai();$('pad').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})};
+$('ostart').onclick=()=>{endMake();wipe();nextOdai();$('pad').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})};
 $('oskip').onclick=()=>{skipped.add(odai);wipe();nextOdai()};
 $('oend').onclick=()=>{endOdai();note()};
 $('orec').onclick=async()=>{
@@ -300,9 +323,52 @@ $('orec').onclick=async()=>{
   if(await record(k,'odai')){skipped.add(k);wipe();await nextOdai();$('msg').textContent=`「${k}」を記録しました。`}
   $('orec').disabled=false;
 };
+// ---- 筆順作り：筆順データがない字を、うすい字の上からなぞって作る ----
+let twice='';
+async function nextMake(k){
+  try{order??=await (await fetch('data/nostroke.json')).json()}catch{$('ks').textContent='字の一覧を読み込めませんでした。';return}
+  const baked=await json('hitsujun',json.c).catch(()=>({})),rest=order.filter(x=>!hitsu.has(x)&&!baked[x]&&!skipped.has(x)),c=k||rest[0];
+  if(!c){endMake();$('ks').textContent='筆順がない字を一周しました。';return}
+  if(odai)endOdai();
+  making=c;twice='';$('make').hidden=false;$('mt').textContent=$('guide').textContent=c;$('mc').textContent=`残り${rest.length}字`;
+  $('mj').href=`https://kanji.jitenon.jp/kousei/${encodeURIComponent(c)}/`;
+  const n=(await json('extra',json.c).catch(()=>({})))[c]?.[3];
+  if(making==c){$('mt').title=n||'';note();if(n&&!strokes.length)$('msg').textContent=`${n}画の字です。`}
+  save();
+}
+function endMake(){making='';$('make').hidden=true;$('guide').textContent='';save()}
+const toPad=()=>$('pad').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
+$('mstart').onclick=()=>{wipe();nextMake();toPad()};
+$('mk').onclick=()=>{wipe();nextMake(sel);toPad()};
+$('mskip').onclick=()=>{skipped.add(making);wipe();nextMake()};
+$('mend').onclick=()=>{endMake();note()};
+$('mkdel').onclick=async()=>{
+  const b=$('mkdel'),k=sel;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='本当に消す';setTimeout(()=>{delete b.dataset.sure;b.textContent='作った筆順を消す'},3000);return}
+  try{await sstore.doc(hex(k)).delete();hitsu.delete(k);if(sel==k)open(k,false,true)}catch(e){fail(e)}
+};
+$('msave').onclick=async()=>{
+  const k=making,s=strokes,n=+$('mt').title;
+  if(!s.length){$('msg').textContent='うすい字をなぞってから押してください。';return}
+  if(n&&s.length!=n&&twice!=k+s.length){twice=k+s.length;$('msg').textContent=`${n}画のはずが${s.length}画です。これで正しければ、もう一度押してください。`;return}
+  $('msave').disabled=true;
+  try{
+    const v={k,raw:pack(s),at:Date.now()};await sstore.doc(hex(k)).set(v);hitsu.set(k,v);
+    wipe();if(sel==k)open(k,false,true);await nextMake();$('msg').textContent=`「${k}」の筆順を保存しました。`;
+  }catch(e){fail(e)}
+  $('msave').disabled=false;
+};
+// 記録と作った筆順を、まとめて認識に使う
+const push=()=>worker.postMessage({mine:[...[...kuse].flatMap(([k,a])=>a.slice(-5).map(x=>[k,Tegaki.encode(unpack(x.raw))])),...[...hitsu].map(([k,x])=>[k,Tegaki.encode(unpack(x.raw))])]});
+function listenS(){
+  soff?.();
+  soff=sstore.onSnapshot(q=>{
+    hitsu=new Map(q.docs.map(d=>d.data()).filter(d=>d?.raw).map(d=>[d.k,d]));push();
+    const L=[...hitsu.values()].sort((a,b)=>b.at-a.at);
+    $('hl').replaceChildren(...L.length?[el('h2',{textContent:`作った筆順 ${L.length}字`}),...L.map(x=>el('button',{className:'part',textContent:x.k,onclick:()=>open(x.k,true,true)}))]:[]);
+  },()=>{sstore=null});
+}
 // このブラウザの中だけの保存場所。アカウントの保存場所と同じ使い方ができる
-const LK='tegaki-kuse';
-const local={
+const mkLocal=LK=>{const local={
   read(){try{return JSON.parse(localStorage.getItem(LK))||{}}catch{return{}}},
   write(o){localStorage.setItem(LK,JSON.stringify(o));local.tell?.()},
   doc:id=>({
@@ -310,7 +376,8 @@ const local={
     set:async v=>local.write({...local.read(),[id]:v}),
     delete:async()=>{const o=local.read();delete o[id];local.write(o)}}),
   onSnapshot(f){local.tell=()=>f({docs:Object.values(local.read()).map(v=>({data:()=>v})),metadata:{fromCache:false}});local.tell();return()=>local.tell=null}
-};
+};return local};
+const local=mkLocal('tegaki-kuse'),localS=mkLocal('tegaki-hitsujun');
 function listen(){
   off?.();
   const slow=setTimeout(()=>$('ks').textContent='記録をまだ読み込めません。通信を確かめてください。',10000);
@@ -318,24 +385,29 @@ function listen(){
     if(!q.metadata.fromCache){clearTimeout(slow);$('ks').textContent=''}
     kuse=new Map(q.docs.map(d=>d.data()).filter(d=>d.items?.length).map(d=>[d.k,d.items]));
     kuseList();
-    worker.postMessage({mine:[...kuse].flatMap(([k,a])=>a.slice(-5).map(x=>[k,Tegaki.encode(unpack(x.raw))]))});
+    push();
   },()=>{clearTimeout(slow);store=null;$('ks').textContent='記録を使えなくなりました。ページを開き直してください。'});
 }
 const add=(k,items)=>edit(k,a=>{const has=new Set(a.map(x=>x.at));return[...a,...items.filter(x=>!has.has(x.at))].sort((x,y)=>x.at-y.at)});
+// 同じ字の筆順が両方にあれば、新しいほうを残す
+async function newer(id,v){const r=sstore.doc(id),s=await r.get();if(s.metadata.fromCache)throw{code:'unavailable'};if(!s.exists||s.data().at<v.at)await r.set(v)}
 // 作者としてログインしていればアカウントへ保存し、このブラウザに貯めた分も移す
 async function toCloud(){
   if(!mode||!cloud||store==cloud)return;
-  store=cloud;$('kw').textContent='保存先：あなたのアカウント（ログインしたどの端末でも共通）';listen();
+  store=cloud;sstore=scloud;listenS();$('kw').textContent='保存先：あなたのアカウント（ログインしたどの端末でも共通）';listen();
   await chain;
   for(const [id,v] of Object.entries(local.read())){
     try{await add(v.k,v.items);const o=local.read();delete o[id];local.write(o)}catch(e){fail(e);return}
+  }
+  for(const [id,v] of Object.entries(localS.read())){
+    try{await newer(id,v);const o=localS.read();delete o[id];localS.write(o)}catch(e){fail(e);return}
   }
 }
 function setMode(on){
   mode=on;try{localStorage.setItem('tegaki-mode',on?'1':'')}catch{}
   $('kuse').hidden=!on;
-  if(on){store=local;$('kw').textContent='保存先：このブラウザだけ。「データをコピー」で持ち出せます。';listen();toCloud()}
-  else{off?.();off=null;store=null;kuse=new Map();if(odai)endOdai();$('kbox').hidden=true;worker.postMessage({mine:[]})}
+  if(on){store=local;sstore=localS;listenS();$('kw').textContent='保存先：このブラウザだけ。「データをコピー」で持ち出せます。';listen();toCloud()}
+  else{off?.();off=null;store=null;soff?.();soff=null;sstore=null;hitsu=new Map();kuse=new Map();if(odai)endOdai();if(making)endMake();$('mk').hidden=$('mkdel').hidden=true;$('kbox').hidden=true;worker.postMessage({mine:[]})}
 }
 // 隠し操作：題名を3秒以内に5回押す → 40秒以内にマスへ合言葉の漢字を書く
 const KEY='秘';let taps=[];
@@ -352,28 +424,29 @@ function gate(){
 }
 $('koff').onclick=()=>{setMode(false);$('msg').textContent='蓄積モードを閉じました。記録は残っています。'};
 $('kout').onclick=async()=>{
-  if(!kuse.size){$('ks').textContent='まだ記録がありません。';return}
-  try{await navigator.clipboard.writeText(JSON.stringify([...kuse].map(([k,items])=>({k,items}))));$('ks').textContent=`${kuse.size}字分のデータをコピーしました。`}catch{$('ks').textContent='コピーできませんでした。'}
+  if(!kuse.size&&!hitsu.size){$('ks').textContent='まだ記録がありません。';return}
+  try{await navigator.clipboard.writeText(JSON.stringify([...[...kuse].map(([k,items])=>({k,items})),...hitsu.values()]));$('ks').textContent=`書き方${kuse.size}字・筆順${hitsu.size}字のデータをコピーしました。`}catch{$('ks').textContent='コピーできませんでした。'}
 };
 $('kin').onclick=()=>{$('kbox').hidden=!$('kbox').hidden;if(!$('kbox').hidden)$('ktext').focus()};
 $('kadd').onclick=async()=>{
   let d;const pt='-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?',ok=new RegExp(`^${pt}([ |]${pt})*$`);
-  try{d=JSON.parse($('ktext').value).map(v=>({k:String(v.k),items:v.items.filter(x=>typeof x.raw=='string'&&ok.test(x.raw)&&Number.isFinite(x.at)).map(x=>({raw:x.raw,at:x.at,how:x.how=='odai'?'odai':'use',rank:+x.rank||0}))})).filter(v=>[...v.k].length==1&&v.items.length);if(!d.length)throw 0}
+  let hs=[];try{const all=JSON.parse($('ktext').value);hs=all.filter(v=>typeof v.raw=='string'&&ok.test(v.raw)&&[...String(v.k)].length==1&&Number.isFinite(v.at)).map(v=>({k:v.k,raw:v.raw,at:v.at}));d=all.filter(v=>v.items).map(v=>({k:String(v.k),items:v.items.filter(x=>typeof x.raw=='string'&&ok.test(x.raw)&&Number.isFinite(x.at)).map(x=>({raw:x.raw,at:x.at,how:x.how=='odai'?'odai':'use',rank:+x.rank||0}))})).filter(v=>[...v.k].length==1&&v.items.length);if(!d.length&&!hs.length)throw 0}
   catch{$('ks').textContent='データの形が違うようです。「データをコピー」した中身をそのまま貼り付けてください。';return}
   $('kadd').disabled=true;
-  try{for(const v of d)await add(v.k,v.items);$('ktext').value='';$('kbox').hidden=true;$('ks').textContent=`${d.length}字分を取り込みました。`}catch(e){fail(e)}
+  try{for(const v of d)await add(v.k,v.items);for(const v of hs)await newer(hex(v.k),v);$('ktext').value='';$('kbox').hidden=true;$('ks').textContent=`書き方${d.length}字・筆順${hs.length}字を取り込みました。`}catch(e){fail(e)}
   $('kadd').disabled=false;
 };
 try{if(localStorage.getItem('tegaki-mode'))setMode(true)}catch{}
 (async()=>{
   const use=window.claude?.use;if(!use)return;
   const [db,user]=await Promise.all([use('db'),use('user')]);
-  if(db&&user&&await user.isOwner()){cloud=db.collection('samples');toCloud()}
+  if(db&&user&&await user.isOwner()){cloud=db.collection('samples');scloud=db.collection('strokes');toCloud()}
 })().catch(()=>{});
 
 async function start(d){
   hist();
   if(mode&&d?.odai)nextOdai(d.odai);
+  if(mode&&d?.making)nextMake(d.making);
   if(d?.strokes){strokes=d.strokes;sample=!!d.sample;$('memo').value=d.memo||'';$('q').value=d.q||'';$('sc').value=d.sc||'';ink();if(d.q||d.sc)search();else ask();if(d.sel)open(d.sel);return}
   ink();cands();
   try{

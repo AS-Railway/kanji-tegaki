@@ -31,6 +31,8 @@ python3 -m http.server 8000
 | `data/variants.json` | 旧字・新字・異体字・似た別字の対応 |
 | `data/extra.json` | 筆順データがない字の読みと画数 |
 | `data/weak.json` | 読み取りを間違えやすい字（お題用） |
+| `data/hitsujun.json` | 手で作った筆順データ |
+| `data/nostroke.json` | 筆順データがない字の一覧 |
 | `data/kuse.json` | 追加の手書きデータ |
 
 ## データの出典とライセンス

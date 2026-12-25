@@ -131,11 +131,15 @@
   // 実際の手書き [漢字, 符号化した画] を、お手本に並べて使える形にする
   function loadMine(rows, db) {
     const base = new Map(db.map(t => [t.k, t]));
-    return load(rows.filter(r => base.has(r[0]))).map(t => {
+    return load(rows).map(t => {
       const b = base.get(t.k);
+      if (!b) return t; // お手本がなかった字は、ここで初めて候補に加わる
       return { ...t, prior: b.prior - .01, grade: b.grade };
     });
   }
+
+  // 保存した線「x,y x,y|x,y …」を点の並びに戻す
+  const unpack = t => t.split('|').map(q => q.split(' ').map(p => p.split(',').map(Number)));
 
   function recognize(strokes, db, limit = 24) {
     const n = strokes.length;
@@ -179,5 +183,5 @@
     return res.sort((a, b) => a.score - b.score).filter(r => !seen.has(r.k) && seen.add(r.k)).slice(0, limit);
   }
 
-  root.Tegaki = { load, loadMine, encode, recognize };
+  root.Tegaki = { load, loadMine, encode, unpack, recognize };
 })(typeof self !== 'undefined' ? self : globalThis);
